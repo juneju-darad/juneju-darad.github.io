@@ -129,6 +129,9 @@ footer { padding-block: 1rem 2rem; color: var(--soft); font-size: .9375rem; }
   #board nav { padding-inline: 1rem; }
   #board nav a { font-size: .8125rem; }
 }
+@media (min-width: 36rem) and (max-width: 47.99rem) and (max-height: 32rem) {
+  #board nav a::before { content: none; }
+}
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   a, .btn, button, .spot::before { transition: color .15s, background-color .2s, border-color .15s; }
