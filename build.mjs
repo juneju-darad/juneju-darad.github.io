@@ -1,6 +1,7 @@
 // Builds dist/ from data.json. No dependencies: Node 24+ only.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import { FONT } from "./src/font.mjs";
 
 const root = new URL("./", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -39,8 +40,14 @@ const KEYWORDS =
 const sql = (text) =>
   text.split("\n").map((l, i) => `<span class="ln" style="--i:${i}">${esc(l).replace(KEYWORDS, "<b>$1</b>")}\n</span>`).join("");
 
+// What the board shows for each question: first column as label, first number as bar.
+const answer = (x) => {
+  if (x.blocked) return { k: "text", t: "No" };
+  const rows = db.prepare(x.sql).all().map(Object.values);
+  return { k: "result", rows: rows.map((r) => [r[0], r.find((v) => typeof v === "number")]) };
+};
 const demoTabs = data.demo.examples
-  .map((x, i) => `<button type="button" role="tab" id="q${i}" aria-controls="a${i}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ""}>${esc(x.question)}</button>`)
+  .map((x, i) => `<button type="button" role="tab" data-answer="${esc(JSON.stringify(answer(x)))}" id="q${i}" aria-controls="a${i}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ""}>${esc(x.question)}</button>`)
   .join("\n");
 const demoPanels = data.demo.examples
   .map((x, i) => {
@@ -83,9 +90,13 @@ const jsonLd = {
     knowsAbout: data.skills.flatMap((s) => s.items),
   },
 };
-const flow = (steps) =>
-  `<ol class="flow" aria-label="How it flows">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
-const tech = (items) => `<p class="tech">${items.map(esc).join(", ")}</p>`;
+const scene = (s) => `data-scene="${esc(JSON.stringify(s))}"`;
+// Section titles are drawn with the board's own dot font; the real text stays for screen readers and search.
+const dots = (text) => {
+  const path = [...text.toUpperCase()].flatMap((c, n) => (FONT[c] || []).flatMap((bits, a) =>
+    [0, 1, 2, 3, 4, 5, 6].filter((b) => (bits >> b) & 1).map((b) => `M${n * 6 + a} ${b}h0`))).join("");
+  return `<span class="sr">${esc(text)}</span><svg aria-hidden="true" viewBox="-.5 -.5 ${text.length * 6} 7"><path d="${path}"/></svg>`;
+};
 
 const html = `<!doctype html>
 <html lang="en">
@@ -96,7 +107,7 @@ const html = `<!doctype html>
 <meta name="description" content="${esc(site.description)}">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0a0d12">
+<meta name="theme-color" content="#031d1e">
 <link rel="canonical" href="${site.url}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/json" href="/resume.json" title="Resume as JSON">
@@ -115,86 +126,81 @@ const html = `<!doctype html>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="bar">
-<nav aria-label="Main" class="wrap">
-<a class="brand" href="#top" aria-label="Back to top"><span aria-hidden="true">&gt;_</span></a>
+<div class="page">
+<div id="board">
+<div class="wall" aria-hidden="true"><canvas></canvas></div>
+<nav aria-label="Main">
 <a href="#experience">Experience</a>
 <a href="#work">Work</a>
 <a href="#demo">Demo</a>
 <a href="#contact">Contact</a>
 </nav>
-</header>
+</div>
 <main id="main">
-<section class="hero" id="top">
-<div class="wrap">
+<section class="hero" id="top" ${scene({ k: "name", lines: [person.name.slice(0, 3), person.name.slice(4)] })}>
+<div>
 <h1>${esc(person.name)}</h1>
 <p class="role">${esc(person.role)}</p>
+</div>
 <p class="pitch">${esc(person.pitch)}</p>
 <p class="intro">${esc(person.intro)}</p>
-<p class="actions"><a class="btn main" href="/${site.cv}" download>Download CV (PDF)</a> <a class="btn" href="mailto:${person.email}">Email me</a></p>
-<div class="pipe">
-<div class="track" aria-hidden="true"><i></i></div>
-<ol aria-label="What I build, from raw data to answers">
-${each(data.pipeline, (p, i) => `<li style="--i:${i}"><b>${esc(p.name)}</b> <span>${esc(p.note)}</span></li>`)}
-</ol>
-</div>
-</div>
+<p class="actions"><a class="btn" href="/${site.cv}" download>Download CV (PDF)</a> <a href="#contact">Get in touch</a></p>
+<p class="hint">The board follows what you read. Touch it to flip discs, drag to draw.</p>
 </section>
 
-<section class="wrap" aria-labelledby="impact-h">
-<h2 id="impact-h">Impact</h2>
+<section id="impact" aria-labelledby="impact-h">
+<h2 id="impact-h">${dots("Impact")}</h2>
 <ul class="impact">
-${each(data.impact, (m) => `<li><span class="num"><span class="sr">${esc(m.value)}</span><span aria-hidden="true" data-count>${esc(m.value)}</span></span> <span class="what">${esc(m.label)}</span> <span class="src">${esc(m.where)}</span></li>`)}
+${each(data.impact, (m) => `<li class="spot" ${scene({ k: "metric", v: m.value, ...m.board })}>
+<p><b>${esc(m.value)}</b> ${esc(m.label)}</p>
+<small>${esc(m.where)}. ${esc(m.caption)}</small>
+</li>`)}
 </ul>
 </section>
 
-<section class="wrap" id="experience" aria-labelledby="exp-h">
-<h2 id="exp-h">Experience</h2>
+<section id="experience" aria-labelledby="exp-h">
+<h2 id="exp-h">${dots("Experience")}</h2>
 <ol class="time">
-${each(data.experience, (r) => `<li${r.end ? "" : ' class="now"'}>
-<p class="date">${span(r)}</p>
+${each(data.experience, (r) => `<li class="spot" ${scene({ k: "role", from: r.start, to: r.end })}>
 <div>
 <h3>${esc(r.title)}</h3>
 <p class="org">${esc(r.company)}, ${esc(r.where)}</p>
+<p class="date">${span(r)}</p>
 ${r.summary ? `<p>${esc(r.summary)}</p>` : ""}
 <ul>${r.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
 </div>
 </li>`)}
-${each(data.education, (e) => `<li>
-<p class="date">${span(e)}</p>
+${each(data.education, (e) => `<li class="spot" ${scene({ k: "role", from: e.start, to: e.end })}>
 <div>
 <h3>${esc(e.degree)}</h3>
 <p class="org">${esc(e.school)}</p>
+<p class="date">${span(e)}</p>
 <p>${esc(e.note)}</p>
 </div>
 </li>`)}
 </ol>
 </section>
 
-<section class="wrap" id="work" aria-labelledby="work-h">
-<h2 id="work-h">Selected work</h2>
-<p class="lead">Described as concepts. The code belongs to the companies I built it for.</p>
-${each(data.work, (w) => `<article class="case">
-<header>
+<section id="work" aria-labelledby="work-h">
+<h2 id="work-h">${dots("Work")}</h2>
+<p class="lead">Three systems, described as concepts. The code belongs to the companies I built it for. Press a step to see it on the board.</p>
+${each(data.work, (w) => `<article class="case spot" ${scene({ k: "flow", steps: w.flow })}>
 <h3>${esc(w.name)}</h3>
 <p class="org">${esc(w.where)}</p>
-${tech(w.tech)}
-</header>
-<div>
-${flow(w.flow)}
+<ol class="flow" aria-label="Steps">${w.flow.map((s) => `<li><button type="button">${esc(s)}</button></li>`).join("")}</ol>
 <dl>
 <dt>Problem</dt><dd>${esc(w.problem)}</dd>
 <dt>Approach</dt><dd>${esc(w.approach)}</dd>
 <dt>Result</dt><dd>${esc(w.result)}</dd>
 </dl>
-</div>
+<p class="tech">${w.tech.map(esc).join(", ")}</p>
 </article>`)}
 </section>
 
-<section class="wrap" id="demo" aria-labelledby="demo-h">
-<h2 id="demo-h">Ask a database in plain language</h2>
-<p class="lead"><strong>Demo.</strong> ${esc(data.demo.note.replace(/^Demo with fake data\. /, "The data is fake. "))}</p>
-<div class="play">
+<section id="demo" aria-labelledby="demo-h">
+<h2 id="demo-h">${dots("Ask the data")}</h2>
+<p class="lead">${esc(data.demo.note)}</p>
+<div class="play" ${scene(answer(data.demo.examples[0]))}>
 <div role="tablist" aria-label="Questions" aria-orientation="vertical">
 ${demoTabs}
 </div>
@@ -210,36 +216,41 @@ ${demoData}
 </details>
 </section>
 
-<section class="wrap" id="projects" aria-labelledby="proj-h">
-<h2 id="proj-h">Public projects</h2>
+<section id="projects" aria-labelledby="proj-h" ${scene({ k: "text", t: "On GitHub" })}>
+<h2 id="proj-h">${dots("Projects")}</h2>
 <ul class="projects">
-${each(data.projects, (p) => `<li>
+${each(data.projects, (p) => `<li data-say="${esc(p.tech[0])}">
 <h3><a href="${esc(p.url)}">${esc(p.name)}</a></h3>
 <p>${esc(p.text)}</p>
 <p class="tech">${esc(p.kind)} project: ${p.tech.map(esc).join(", ")}</p>
 </li>`)}
 </ul>
-<p class="lead after">${esc(data.projectsNote)}</p>
+<p class="lead">${esc(data.projectsNote)}</p>
 </section>
 
-<section class="wrap" id="skills" aria-labelledby="skills-h">
-<h2 id="skills-h">Skills</h2>
+<section id="skills" aria-labelledby="skills-h" ${scene({ k: "text", t: "Tools I use" })}>
+<h2 id="skills-h">${dots("Skills")}</h2>
 <dl class="skills">
-${each(data.skills, (s) => `<div><dt>${esc(s.group)}</dt><dd>${s.items.map(esc).join(", ")}</dd></div>`)}
+${each(data.skills, (s) => `<dt>${esc(s.group)}</dt><dd><ul>${s.items.map((t) => `<li data-say="${esc(t)}">${esc(t)}</li>`).join("")}</ul></dd>`)}
 </dl>
 </section>
 
-<section class="wrap" aria-labelledby="rec-h">
-<h2 id="rec-h">Recommendation</h2>
+<section id="recommendation" aria-labelledby="rec-h" ${scene({ k: "text", t: "Does exactly that" })}>
+<h2 id="rec-h">${dots("In their words")}</h2>
 <figure>
 <blockquote><p>“${esc(data.recommendation.quote)}”</p></blockquote>
 <figcaption>${esc(data.recommendation.name)}, ${esc(data.recommendation.title)} (${esc(data.recommendation.via)})</figcaption>
 </figure>
 </section>
 
-<section class="wrap contact" id="contact" aria-labelledby="contact-h">
-<h2 id="contact-h">Contact</h2>
-<p class="mail"><a href="mailto:${person.email}">${person.email.replace("@", "<wbr>@")}</a></p>
+<section id="contact" aria-labelledby="contact-h" ${scene({ k: "text", t: "Say hi" })}>
+<h2 id="contact-h">${dots("Contact")}</h2>
+<div class="say" hidden>
+<label for="say">Write on the board</label>
+<input id="say" type="text" maxlength="40" autocomplete="off" placeholder="Hello from Berlin">
+</div>
+<p><a class="btn" id="send" href="mailto:${person.email}">Send it to me by email</a></p>
+<p class="mail"><a href="mailto:${person.email}">${person.email}</a></p>
 <ul class="links">
 <li><a href="${person.linkedin}">LinkedIn</a></li>
 <li><a href="${person.github}">GitHub</a></li>
@@ -248,7 +259,8 @@ ${each(data.skills, (s) => `<div><dt>${esc(s.group)}</dt><dd>${s.items.map(esc).
 </ul>
 </section>
 </main>
-<footer class="wrap"><p>${esc(person.name)}, ${esc(person.city)}, ${esc(person.country)}</p></footer>
+<footer><p>${esc(person.name)}, ${esc(person.city)}, ${esc(person.country)}</p></footer>
+</div>
 </body>
 </html>
 `;
@@ -320,10 +332,10 @@ rmSync(new URL("dist", root), { recursive: true, force: true });
 mkdirSync(new URL("dist", root));
 cpSync(new URL("static", root), new URL("dist", root), { recursive: true });
 write("index.html", html.replace(/\n\s*\n/g, "\n"));
-write("main.js", read("src/main.js"));
+write("main.js", read("src/font.mjs").replace("export ", "") + read("src/main.js"));
 write("resume.json", JSON.stringify(resume, null, 2) + "\n");
 write("llms.txt", llms);
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${site.url}sitemap.xml\n`);
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.url}</loc></url></urlset>\n`);
-write("404.html", `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found</title><style>body{background:#0a0d12;color:#e6ebf2;font:1.1rem/1.6 system-ui,sans-serif;padding:15vh 8vw}a{color:#ffb547}</style><h1>Page not found</h1><p>There is only one page here. <a href="/">Go to the portfolio</a></p></html>\n`);
+write("404.html", `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found</title><style>body{background:#062b2c;color:#eaf4f0;font:1.1rem/1.6 system-ui,sans-serif;padding:15vh 8vw}a{color:#ff9fc6}</style><h1>Page not found</h1><p>There is only one page here. <a href="/">Go to the portfolio</a></p></html>\n`);
 console.log(`Built dist/ (index.html ${(Buffer.byteLength(html) / 1024).toFixed(1)} KB)`);

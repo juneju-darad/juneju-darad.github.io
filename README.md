@@ -2,7 +2,10 @@
 
 My portfolio: <https://juneju-darad.github.io/>
 
-Plain HTML, CSS and a little JavaScript. No framework and no dependencies.
+Plain HTML, CSS and JavaScript. No framework and no dependencies.
+
+The display is a wall of flip discs drawn on a canvas (`src/main.js`). It follows the section being read,
+using the `data-scene` attributes that `build.mjs` writes into the page.
 
 ## Edit
 

@@ -18,20 +18,65 @@
     "github": "https://github.com/juneju-darad",
     "linkedin": "https://www.linkedin.com/in/juneju-darad/"
   },
-  "pipeline": [
-    { "name": "sources", "note": "events, documents, tables" },
-    { "name": "ingest", "note": "Kafka, Airflow" },
-    { "name": "warehouse", "note": "S3, Redshift" },
-    { "name": "retrieve", "note": "embeddings, Qdrant" },
-    { "name": "answer", "note": "validated SQL, grounded text" }
-  ],
   "impact": [
-    { "value": "54.5M", "label": "telecom users behind the ETL flow", "where": "Robi Axiata" },
-    { "value": "50B", "label": "records a day through Hive on Hadoop", "where": "Robi Axiata" },
-    { "value": "3×", "label": "faster analytics after the move to Redshift", "where": "FundedNext" },
-    { "value": "120+", "label": "Airflow DAGs on one orchestration backbone", "where": "FundedNext" },
-    { "value": "~40%", "label": "smaller backlog of SQL requests with TableTalk", "where": "FundedNext" },
-    { "value": "~34%", "label": "lower latency when AI generates a query", "where": "US legal-tech client" }
+    {
+      "value": "54.5M",
+      "label": "telecom users behind the ETL flow",
+      "where": "Robi Axiata",
+      "board": {
+        "count": 55,
+        "gap": 3
+      },
+      "caption": "One disc is 1 million users."
+    },
+    {
+      "value": "50B",
+      "label": "records a day through Hive on Hadoop",
+      "where": "Robi Axiata",
+      "board": {
+        "count": 1000,
+        "perRow": 50,
+        "gap": 1
+      },
+      "caption": "One disc is 50 million records, so the whole block is a single day."
+    },
+    {
+      "value": "3×",
+      "label": "faster analytics after the move to Redshift",
+      "where": "FundedNext",
+      "board": {
+        "bars": [60, 20]
+      },
+      "caption": "The two bars show query time before and after."
+    },
+    {
+      "value": "120+",
+      "label": "Airflow DAGs on one orchestration backbone",
+      "where": "FundedNext",
+      "board": {
+        "count": 120,
+        "gap": 3
+      },
+      "caption": "One disc is one DAG."
+    },
+    {
+      "value": "~40%",
+      "label": "smaller backlog of SQL requests with TableTalk",
+      "where": "FundedNext",
+      "board": {
+        "gone": 40
+      },
+      "caption": "100 blocks were the backlog. The single discs are the ones that went away."
+    },
+    {
+      "value": "~34%",
+      "label": "lower latency when AI generates a query",
+      "where": "US legal-tech client",
+      "board": {
+        "bars": [60, 40]
+      },
+      "caption": "The two bars show latency before and after."
+    }
   ],
   "experience": [
     {
@@ -81,10 +126,7 @@
       "where": "USA (remote)",
       "start": "2020-01",
       "end": "2020-07",
-      "bullets": [
-        "Developed a real-time brand monitoring platform with sentiment analysis and audience profiling.",
-        "Served ML models to hundreds of clients through Django REST APIs."
-      ]
+      "bullets": ["Developed a real-time brand monitoring platform with sentiment analysis and audience profiling.", "Served ML models to hundreds of clients through Django REST APIs."]
     },
     {
       "title": "Data Insights Intern",
@@ -92,9 +134,7 @@
       "where": "Bangladesh",
       "start": "2019-10",
       "end": "2019-12",
-      "bullets": [
-        "Automated SQL reporting and grouped customers by location with GeoPandas."
-      ]
+      "bullets": ["Automated SQL reporting and grouped customers by location with GeoPandas."]
     }
   ],
   "education": [
@@ -167,11 +207,26 @@
   ],
   "projectsNote": "On the side I'm building PetpleX, a platform for pet services in Southeast Asia, and EnrollyAI, which simplifies study-abroad decisions.",
   "skills": [
-    { "group": "Data engineering", "items": ["Airflow", "Kafka", "Redshift", "dbt", "Databricks", "Hadoop", "Hive", "Sqoop"] },
-    { "group": "AI and LLM", "items": ["RAG", "Multi-agent systems", "LangChain", "LangGraph", "Embeddings", "Vector search", "MLflow", "OpenAI", "Anthropic"] },
-    { "group": "Backend", "items": ["Python", "FastAPI", "Django", "SQLAlchemy", "Pydantic", "SQL", "PL/SQL", "Shell"] },
-    { "group": "Databases", "items": ["PostgreSQL", "MySQL", "Oracle", "Redis", "Qdrant", "pgvector"] },
-    { "group": "Infrastructure", "items": ["AWS", "S3", "GCP", "Docker", "Kubernetes", "nginx", "GitHub Actions"] }
+    {
+      "group": "Data engineering",
+      "items": ["Airflow", "Kafka", "Redshift", "dbt", "Databricks", "Hadoop", "Hive", "Sqoop"]
+    },
+    {
+      "group": "AI and LLM",
+      "items": ["RAG", "Multi-agent systems", "LangChain", "LangGraph", "Embeddings", "Vector search", "MLflow", "OpenAI", "Anthropic"]
+    },
+    {
+      "group": "Backend",
+      "items": ["Python", "FastAPI", "Django", "SQLAlchemy", "Pydantic", "SQL", "PL/SQL", "Shell"]
+    },
+    {
+      "group": "Databases",
+      "items": ["PostgreSQL", "MySQL", "Oracle", "Redis", "Qdrant", "pgvector"]
+    },
+    {
+      "group": "Infrastructure",
+      "items": ["AWS", "S3", "GCP", "Docker", "Kubernetes", "nginx", "GitHub Actions"]
+    }
   ],
   "recommendation": {
     "quote": "… his creative thinking and his ability to visualise and bring his thought to fruition through effective coding. Darad does exactly that.",
@@ -185,15 +240,25 @@
       {
         "name": "stores",
         "columns": ["id INTEGER", "name TEXT"],
-        "rows": [[1, "Harbour"], [2, "Station"], [3, "Museum"]]
+        "rows": [
+          [1, "Harbour"],
+          [2, "Station"],
+          [3, "Museum"]
+        ]
       },
       {
         "name": "sales",
         "columns": ["day TEXT", "store_id INTEGER", "drink TEXT", "cups INTEGER", "revenue INTEGER"],
         "rows": [
-          ["Mon", 1, "espresso", 42, 126], ["Mon", 2, "latte", 61, 305], ["Mon", 3, "tea", 18, 45],
-          ["Tue", 1, "latte", 38, 190], ["Tue", 2, "espresso", 70, 210], ["Tue", 3, "latte", 22, 110],
-          ["Wed", 1, "tea", 25, 62], ["Wed", 2, "latte", 66, 330], ["Wed", 3, "espresso", 31, 93]
+          ["Mon", 1, "espresso", 42, 126],
+          ["Mon", 2, "latte", 61, 305],
+          ["Mon", 3, "tea", 18, 45],
+          ["Tue", 1, "latte", 38, 190],
+          ["Tue", 2, "espresso", 70, 210],
+          ["Tue", 3, "latte", 22, 110],
+          ["Wed", 1, "tea", 25, 62],
+          ["Wed", 2, "latte", 66, 330],
+          ["Wed", 3, "espresso", 31, 93]
         ]
       }
     ],
