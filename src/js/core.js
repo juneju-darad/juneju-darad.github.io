@@ -67,7 +67,7 @@ watcher.observe(odo);
 const perMs = data.perDay / 86400000;
 const count = () => { odo.textContent = Math.floor(performance.now() * perMs).toLocaleString("en-US"); };
 count();
-setInterval(() => { if (moving() && visible(odo)) count(); }, 60);
+setInterval(() => { if (moving() && visible(odo)) count(); }, 90);
 
 // ---------- experience ----------
 for (const job of $$(".job")) {
