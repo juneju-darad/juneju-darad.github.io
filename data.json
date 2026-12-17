@@ -1,0 +1,229 @@
+{
+  "site": {
+    "url": "https://juneju-darad.github.io/",
+    "title": "M J Darad | Senior AI & Data Engineer",
+    "description": "Senior AI & Data Engineer with 7+ years across data engineering, machine learning, backend engineering and generative AI. Based in Dhaka, working remotely.",
+    "cv": "MJ_Darad_CV.pdf"
+  },
+  "person": {
+    "name": "M J Darad",
+    "alias": "Juneju",
+    "role": "Senior AI & Data Engineer",
+    "pitch": "The market is full of AI demos. Very few AI products. I build the second kind.",
+    "intro": "7+ years across data engineering, machine learning, backend engineering and generative AI. Models are not the hard part. Production is.",
+    "city": "Dhaka",
+    "country": "Bangladesh",
+    "countryCode": "BD",
+    "email": "m.juneju.darad@gmail.com",
+    "github": "https://github.com/juneju-darad",
+    "linkedin": "https://www.linkedin.com/in/juneju-darad/"
+  },
+  "pipeline": [
+    { "name": "sources", "note": "events, documents, tables" },
+    { "name": "ingest", "note": "Kafka, Airflow" },
+    { "name": "warehouse", "note": "S3, Redshift" },
+    { "name": "retrieve", "note": "embeddings, Qdrant" },
+    { "name": "answer", "note": "validated SQL, grounded text" }
+  ],
+  "impact": [
+    { "value": "54.5M", "label": "telecom users behind the ETL flow", "where": "Robi Axiata" },
+    { "value": "50B", "label": "records a day through Hive on Hadoop", "where": "Robi Axiata" },
+    { "value": "3×", "label": "faster analytics after the move to Redshift", "where": "FundedNext" },
+    { "value": "120+", "label": "Airflow DAGs on one orchestration backbone", "where": "FundedNext" },
+    { "value": "~40%", "label": "smaller backlog of SQL requests with TableTalk", "where": "FundedNext" },
+    { "value": "~34%", "label": "lower latency when AI generates a query", "where": "US legal-tech client" }
+  ],
+  "experience": [
+    {
+      "title": "Senior AI & Data Engineer",
+      "company": "ArqentisTech",
+      "where": "USA (remote)",
+      "start": "2025-09",
+      "end": null,
+      "summary": "Contract role with client placements. Client work is confidential, so it is described here without names.",
+      "bullets": [
+        "Team lead with 5 engineers reporting to me, across AI, data and backend work.",
+        "Built a multi-agent pipeline for a US legal-tech client that turns questions into validated, read-only SQL.",
+        "Orchestrated 30+ Airflow DAGs into an S3 data lake and Redshift, moving data freshness from daily to near-hourly.",
+        "Shipped 3 FastAPI microservices with streaming responses, running at 99.9%+ uptime."
+      ]
+    },
+    {
+      "title": "Senior Data Engineer",
+      "company": "FundedNext",
+      "where": "Bangladesh",
+      "start": "2023-02",
+      "end": "2025-08",
+      "summary": "Team lead for data engineering and AI work.",
+      "bullets": [
+        "Replaced PostgreSQL on RDS with a Redshift warehouse: 3× faster analytics at lower cloud cost.",
+        "Put Kafka under live trading feeds, millions of events per day, and cut data latency from minutes to seconds.",
+        "Moved ETL from 7 legacy servers to Airflow, with 120+ DAGs deployed through GitHub CI/CD.",
+        "Built TableTalk, an internal assistant that answers warehouse questions in plain language."
+      ]
+    },
+    {
+      "title": "Specialist, Data Engineering",
+      "company": "Robi Axiata Limited",
+      "where": "Bangladesh",
+      "start": "2020-08",
+      "end": "2023-01",
+      "bullets": [
+        "Improved the ETL pipeline behind 54.5M users with Python, Shell and PL/SQL.",
+        "Kept a flow of 50B records per day running in Hive on Hadoop during operational incidents.",
+        "Oversaw the migration of 400M records between Oracle and Cloudera.",
+        "Created the alerting and monitoring framework for critical workflows and table freshness."
+      ]
+    },
+    {
+      "title": "Machine Learning Engineer",
+      "company": "Markopolo.ai",
+      "where": "USA (remote)",
+      "start": "2020-01",
+      "end": "2020-07",
+      "bullets": [
+        "Developed a real-time brand monitoring platform with sentiment analysis and audience profiling.",
+        "Served ML models to hundreds of clients through Django REST APIs."
+      ]
+    },
+    {
+      "title": "Data Insights Intern",
+      "company": "ADA",
+      "where": "Bangladesh",
+      "start": "2019-10",
+      "end": "2019-12",
+      "bullets": [
+        "Automated SQL reporting and grouped customers by location with GeoPandas."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "BSc in Computer Science and Engineering",
+      "school": "North South University, Dhaka",
+      "start": "2016",
+      "end": "2020",
+      "note": "Magna Cum Laude, CGPA 3.77/4.00"
+    }
+  ],
+  "work": [
+    {
+      "name": "Natural language to SQL",
+      "where": "TableTalk, FundedNext",
+      "flow": ["question", "schema search", "SQL", "access check", "result"],
+      "problem": "Ad-hoc reports took 1–2 days, and requests for SQL queries kept piling up.",
+      "approach": "Warehouse metadata is embedded in pgvector, so the model sees only the tables that matter. Each query respects department-level access before it runs.",
+      "result": "30+ internal users across 5 departments, and report turnaround under 2 hours.",
+      "tech": ["FastAPI", "LangChain", "pgvector", "Redshift", "React"]
+    },
+    {
+      "name": "Legal RAG and multi-agent system",
+      "where": "US legal-tech client",
+      "flow": ["intent", "retrieval", "SQL", "safety check", "read-only run"],
+      "problem": "Legal teams needed answers from both documents and a live database, with no risk of an AI changing a record.",
+      "approach": "Separate agents classify intent, retrieve schema and document context, write the SQL and validate it. Only read-only queries reach the database.",
+      "result": "Semantic retrieval in under 200 ms, and ~24% less unplanned API spend once usage was tracked.",
+      "tech": ["FastAPI", "Qdrant", "MySQL", "OpenAI", "Anthropic"]
+    },
+    {
+      "name": "Airflow and Redshift platform",
+      "where": "FundedNext",
+      "flow": ["producers", "Kafka", "S3", "Airflow", "Redshift"],
+      "problem": "ETL jobs were spread over legacy servers, and analytics ran on a transactional database.",
+      "approach": "Kafka separates trading systems from consumers, S3 holds the lake, and Airflow runs every load into a Redshift warehouse tuned by distribution key.",
+      "result": "3× faster analytics, 7 servers retired and ~60% less time spent debugging pipelines.",
+      "tech": ["Airflow", "Redshift", "Kafka", "S3", "PL/pgSQL"]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Relation extraction for Bangla",
+      "kind": "University",
+      "text": "CNN and BiLSTM models that extract relations between entities in Bangla text.",
+      "tech": ["NLP", "CNN", "BiLSTM"],
+      "url": "https://github.com/juneju-darad/Incorporating-Deep-Contextual-Embeddings-in-Neural-Relation-Extraction-for-Bangla"
+    },
+    {
+      "name": "Sign language recognition",
+      "kind": "University",
+      "text": "A TensorFlow model that reads the ASL alphabet from a webcam, with a Flask interface.",
+      "tech": ["TensorFlow", "OpenCV", "Flask"],
+      "url": "https://github.com/juneju-darad/CSE498R"
+    },
+    {
+      "name": "PySpark notebooks",
+      "kind": "Personal",
+      "text": "Worked examples of Spark DataFrames: filtering, aggregation, missing data and dates.",
+      "tech": ["PySpark", "Jupyter"],
+      "url": "https://github.com/juneju-darad/Apache-Spark-Python-API"
+    },
+    {
+      "name": "EventBook",
+      "kind": "Personal",
+      "text": "A Laravel website and Android app for hosting events and managing participants.",
+      "tech": ["Laravel", "Android", "MySQL"],
+      "url": "https://github.com/juneju-darad/EventBook"
+    }
+  ],
+  "projectsNote": "On the side I'm building PetpleX, a platform for pet services in Southeast Asia, and EnrollyAI, which simplifies study-abroad decisions.",
+  "skills": [
+    { "group": "Data engineering", "items": ["Airflow", "Kafka", "Redshift", "dbt", "Databricks", "Hadoop", "Hive", "Sqoop"] },
+    { "group": "AI and LLM", "items": ["RAG", "Multi-agent systems", "LangChain", "LangGraph", "Embeddings", "Vector search", "MLflow", "OpenAI", "Anthropic"] },
+    { "group": "Backend", "items": ["Python", "FastAPI", "Django", "SQLAlchemy", "Pydantic", "SQL", "PL/SQL", "Shell"] },
+    { "group": "Databases", "items": ["PostgreSQL", "MySQL", "Oracle", "Redis", "Qdrant", "pgvector"] },
+    { "group": "Infrastructure", "items": ["AWS", "S3", "GCP", "Docker", "Kubernetes", "nginx", "GitHub Actions"] }
+  ],
+  "recommendation": {
+    "quote": "… his creative thinking and his ability to visualise and bring his thought to fruition through effective coding. Darad does exactly that.",
+    "name": "Mohammad Nasim",
+    "title": "Chief Operating Officer, Dragon jewellery Limited",
+    "via": "LinkedIn, 2022"
+  },
+  "demo": {
+    "note": "Demo with fake data. The questions and SQL are written in advance, and no AI model is called.",
+    "tables": [
+      {
+        "name": "stores",
+        "columns": ["id INTEGER", "name TEXT"],
+        "rows": [[1, "Harbour"], [2, "Station"], [3, "Museum"]]
+      },
+      {
+        "name": "sales",
+        "columns": ["day TEXT", "store_id INTEGER", "drink TEXT", "cups INTEGER", "revenue INTEGER"],
+        "rows": [
+          ["Mon", 1, "espresso", 42, 126], ["Mon", 2, "latte", 61, 305], ["Mon", 3, "tea", 18, 45],
+          ["Tue", 1, "latte", 38, 190], ["Tue", 2, "espresso", 70, 210], ["Tue", 3, "latte", 22, 110],
+          ["Wed", 1, "tea", 25, 62], ["Wed", 2, "latte", 66, 330], ["Wed", 3, "espresso", 31, 93]
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "question": "Which store sold the most cups?",
+        "uses": ["stores", "sales"],
+        "sql": "SELECT s.name AS store, SUM(x.cups) AS cups\nFROM sales x\nJOIN stores s ON s.id = x.store_id\nGROUP BY s.name\nORDER BY cups DESC\nLIMIT 1;"
+      },
+      {
+        "question": "What is the revenue per drink?",
+        "uses": ["sales"],
+        "sql": "SELECT drink, SUM(revenue) AS revenue\nFROM sales\nGROUP BY drink\nORDER BY revenue DESC;"
+      },
+      {
+        "question": "How did cups change day by day?",
+        "uses": ["sales"],
+        "sql": "WITH daily AS (\n  SELECT day, MIN(rowid) AS pos, SUM(cups) AS cups\n  FROM sales\n  GROUP BY day\n)\nSELECT day, cups,\n       cups - LAG(cups) OVER (ORDER BY pos) AS change\nFROM daily\nORDER BY pos;"
+      },
+      {
+        "question": "What is the best seller in each store?",
+        "uses": ["stores", "sales"],
+        "sql": "WITH ranked AS (\n  SELECT s.name AS store, x.drink, SUM(x.cups) AS cups,\n         RANK() OVER (PARTITION BY s.id ORDER BY SUM(x.cups) DESC) AS place\n  FROM sales x\n  JOIN stores s ON s.id = x.store_id\n  GROUP BY s.id, x.drink\n)\nSELECT store, drink, cups\nFROM ranked\nWHERE place = 1\nORDER BY cups DESC;"
+      },
+      {
+        "question": "Delete Monday's sales",
+        "uses": ["sales"],
+        "sql": "DELETE FROM sales\nWHERE day = 'Mon';",
+        "blocked": "Blocked. This assistant only runs read-only queries, so nothing was changed."
+      }
+    ]
+  }
+}
