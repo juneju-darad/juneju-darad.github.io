@@ -4,8 +4,10 @@ My portfolio: <https://juneju-darad.github.io/>
 
 Plain HTML, CSS and JavaScript. No framework and no dependencies.
 
-The display is a wall of flip discs drawn on a canvas (`src/main.js`). It follows the section being read,
-using the `data-scene` attributes that `build.mjs` writes into the page.
+- `build.mjs` writes the page from `data.json`.
+- `src/system.mjs` draws the platform in the hero, and `src/js/` holds the interactive parts.
+- The fonts are Funnel Display and Funnel Sans (SIL Open Font License).
+- Company logos belong to their owners.
 
 ## Edit
 
