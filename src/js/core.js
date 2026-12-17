@@ -41,7 +41,7 @@ motion.addEventListener("click", () => { root.dataset.motion = moving() ? "off" 
 // ---------- clock, dock ----------
 const clock = $("[data-clock]");
 const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" });
-const tell = () => { clock.textContent = `${time.format(new Date())} in Dhaka`; };
+const tell = () => { clock.textContent = `${time.format(new Date())} in Bangladesh (UTC+6)`; };
 tell();
 clock.hidden = false;
 setInterval(tell, 15000);
