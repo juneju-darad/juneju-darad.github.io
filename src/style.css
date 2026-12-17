@@ -263,6 +263,9 @@ details { margin-top: 1rem; } summary { cursor: pointer; width: fit-content; pad
 /* contact */
 .contact { padding-bottom: 3rem; } .sentence { font: 560 clamp(1.5rem, 4.4vw, 3rem)/1.35 var(--display); letter-spacing: -.025em; margin: 1.5rem 0 2rem; max-width: 24ch; }
 .sentence select { appearance: none; field-sizing: content; font: inherit; letter-spacing: inherit; color: var(--data); background: none; border: 0; border-bottom: 3px solid currentColor; cursor: pointer; padding: 0 .1em; max-width: 100%; } .sentence option { color: #0f1115; background: #fff; font-size: 1rem; }
+.sentence .field-wrap { white-space: nowrap; }
+#field[data-domain="ai"] { color: var(--ai); } #field[data-domain="backend"] { color: var(--backend); }
+#field.swap { opacity: 0; translate: 0 .16em; }
 .contact .actions { margin-bottom: 1.75rem; } .contact .btn { min-height: 3.4rem; padding-inline: 1.5rem; font-size: 1.125rem; }
 .links { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin-top: .75rem; } .links a { display: inline-block; padding: .4rem 0; }
 
@@ -290,6 +293,7 @@ details { margin-top: 1rem; } summary { cursor: pointer; width: fit-content; pad
   .fan { animation: spin 9s linear infinite; } .node > :not(text):not(.plate) { transition: transform .18s; } .node:hover > :not(text):not(.plate), .node.hit > :not(text):not(.plate) { transform: translateY(-6px); } .orb { animation: bob 4s ease-in-out infinite alternate; }
   .dot { transition: scale .3s; } .query { transition: left .5s cubic-bezier(.3, 1.2, .5, 1), top .5s cubic-bezier(.3, 1.2, .5, 1); } .bucket i { transition: scale .2s, background-color .2s; } .cost i { transition: width .6s; } .guess i { transition: height .4s; }
   .ball, .keeper { transition: transform .4s cubic-bezier(.2, .7, .4, 1); } .atlas path { transition: opacity .4s; } .pin, .pin b { transition: opacity .3s, background-color .3s; } .ln { animation: show .25s calc(var(--i) * 55ms) backwards; }
+  #field { transition: color .25s, opacity .18s ease, translate .18s ease; }
 }
 @keyframes spin { to { transform: rotate(360deg); } } @keyframes bob { to { transform: translateY(-7px); } } @keyframes show { from { opacity: 0; } }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

@@ -90,12 +90,38 @@ setInterval(() => {
 }, 1300);
 
 // ---------- contact: the sentence becomes the message ----------
-const what = $("#what"), field = $("#field");
+const contact = $("#contact"), what = $("#what"), field = $("#field"), actions = $("#contact .actions");
 const compose = () => {
+  field.dataset.domain = field.selectedOptions[0]?.dataset.domain || "data";
   const line = `Hi Darad, I'm reaching out about ${what.value} in ${field.value}.`;
   $$("#contact [data-wa]").forEach((a) => { a.href = `${data.wa}?text=${encodeURIComponent(line)}`; });
   $$("#contact [data-mail]").forEach((a) => { a.href = `mailto:${data.mail}?subject=${encodeURIComponent(`About ${what.value} in ${field.value}`)}&body=${encodeURIComponent(line)}`; });
 };
+let fieldLocked = false, swapTimer = 0;
+const cancelSwap = () => {
+  if (swapTimer) { clearTimeout(swapTimer); swapTimer = 0; }
+  field.classList.remove("swap");
+};
+const interacting = () =>
+  field.matches(":hover, :focus") ||
+  what.matches(":focus") ||
+  actions.matches(":hover, :focus-within");
 what.addEventListener("change", compose);
-field.addEventListener("change", compose);
+field.addEventListener("pointerenter", cancelSwap);
+field.addEventListener("pointerdown", cancelSwap);
+field.addEventListener("focus", cancelSwap);
+field.addEventListener("change", () => { fieldLocked = true; cancelSwap(); compose(); });
+motion.addEventListener("click", () => { if (!moving()) cancelSwap(); });
+watcher.observe(contact);
+setInterval(() => {
+  if (fieldLocked || !moving() || !visible(contact) || interacting() || swapTimer) return;
+  field.classList.add("swap");
+  swapTimer = setTimeout(() => {
+    swapTimer = 0;
+    if (fieldLocked || !moving() || interacting()) { field.classList.remove("swap"); return; }
+    field.selectedIndex = (field.selectedIndex + 1) % field.options.length;
+    compose();
+    requestAnimationFrame(() => field.classList.remove("swap"));
+  }, 180);
+}, 2600);
 compose();

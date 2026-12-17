@@ -392,7 +392,7 @@ ${trips.map((c) => c.spots.map((s) => `<span class="pin ${s.side}" data-c="${c.i
 <section class="contact" id="contact" aria-labelledby="contact-h">
 <div class="wrap">
 <h2 id="contact-h">Let's talk</h2>
-<p class="sentence"><label class="sr" for="what">Reason</label><label class="sr" for="field">Area</label>I'm reaching out about <select id="what"><option>a full-time role</option><option>a contract</option><option>a project</option><option>a quick question</option></select> in <select id="field"><option>data engineering</option><option>AI engineering</option><option>backend engineering</option></select>.</p>
+<p class="sentence"><label class="sr" for="what">Reason</label><label class="sr" for="field">Area</label>I'm reaching out about <select id="what"><option>a full-time role</option><option>a contract</option><option>a project</option><option>a quick question</option></select> in <span class="field-wrap"><select id="field" data-domain="data"><option data-domain="data">data engineering</option><option data-domain="ai">AI engineering</option><option data-domain="backend">backend engineering</option></select>.</span></p>
 ${contactButtons()}
 <p>${esc(person.availability)}</p>
 <ul class="links">

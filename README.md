@@ -5,7 +5,8 @@ My portfolio: <https://juneju-darad.github.io/>
 Plain HTML, CSS and JavaScript. No framework and no dependencies.
 
 - `build.mjs` writes the page from `data.json`.
-- `src/system.mjs` draws the platform in the hero, and `src/js/` holds the interactive parts.
+- `src/system.mjs` draws the platform in the hero, and `src/js/` holds the interactive parts (including the `#contact` switcher that cycles across data, AI, and backend engineering and updates the WhatsApp/Email links).
+- `AGENTS.md` documents the repo architecture, invariants, and content rules for coding agents.
 - The fonts are Funnel Display and Funnel Sans (SIL Open Font License).
 - Company logos belong to their owners.
 
