@@ -91,37 +91,36 @@ setInterval(() => {
 
 // ---------- contact: the sentence becomes the message ----------
 const contact = $("#contact"), what = $("#what"), field = $("#field"), actions = $("#contact .actions");
+const areas = [["data", "data engineering"], ["ai", "AI engineering"], ["backend", "backend engineering"]];
+let areaIdx = 0, swapTimer = 0;
 const compose = () => {
-  field.dataset.domain = field.selectedOptions[0]?.dataset.domain || "data";
-  const line = `Hi Darad, I'm reaching out about ${what.value} in ${field.value}.`;
+  const [domain, label] = areas[areaIdx];
+  field.dataset.domain = domain;
+  field.textContent = label;
+  const line = `Hi Darad, I'm reaching out about ${what.value} in ${label}.`;
   $$("#contact [data-wa]").forEach((a) => { a.href = `${data.wa}?text=${encodeURIComponent(line)}`; });
-  $$("#contact [data-mail]").forEach((a) => { a.href = `mailto:${data.mail}?subject=${encodeURIComponent(`About ${what.value} in ${field.value}`)}&body=${encodeURIComponent(line)}`; });
+  $$("#contact [data-mail]").forEach((a) => { a.href = `mailto:${data.mail}?subject=${encodeURIComponent(`About ${what.value} in ${label}`)}&body=${encodeURIComponent(line)}`; });
 };
-let fieldLocked = false, swapTimer = 0;
 const cancelSwap = () => {
   if (swapTimer) { clearTimeout(swapTimer); swapTimer = 0; }
-  field.classList.remove("swap");
+  field.classList.remove("out", "in");
 };
-const interacting = () =>
-  field.matches(":hover, :focus") ||
-  what.matches(":focus") ||
-  actions.matches(":hover, :focus-within");
+const interacting = () => what.matches(":focus") || actions.matches(":hover, :focus-within");
 what.addEventListener("change", compose);
-field.addEventListener("pointerenter", cancelSwap);
-field.addEventListener("pointerdown", cancelSwap);
-field.addEventListener("focus", cancelSwap);
-field.addEventListener("change", () => { fieldLocked = true; cancelSwap(); compose(); });
 motion.addEventListener("click", () => { if (!moving()) cancelSwap(); });
 watcher.observe(contact);
 setInterval(() => {
-  if (fieldLocked || !moving() || !visible(contact) || interacting() || swapTimer) return;
-  field.classList.add("swap");
+  if (!moving() || !visible(contact) || interacting() || swapTimer) return;
+  field.classList.add("out");
   swapTimer = setTimeout(() => {
     swapTimer = 0;
-    if (fieldLocked || !moving() || interacting()) { field.classList.remove("swap"); return; }
-    field.selectedIndex = (field.selectedIndex + 1) % field.options.length;
+    if (!moving() || interacting()) { field.classList.remove("out"); return; }
+    areaIdx = (areaIdx + 1) % areas.length;
     compose();
-    requestAnimationFrame(() => field.classList.remove("swap"));
-  }, 180);
-}, 2600);
+    field.classList.remove("out");
+    field.classList.add("in");
+    void field.offsetWidth;
+    requestAnimationFrame(() => field.classList.remove("in"));
+  }, 130);
+}, 1450);
 compose();
