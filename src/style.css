@@ -67,9 +67,14 @@ main > .hero { padding-top: clamp(1.5rem, 5vh, 3.5rem); }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
 
 /* hero */
-h1 { font-size: clamp(1.9rem, 10.2vw, 7.9rem); line-height: .92; letter-spacing: -.05em; font-weight: 650; }
-.intro { display: grid; gap: 1.75rem; }
-.intro p:first-child { font-size: 1.1875rem; max-width: 46ch; }
+h1 { font-size: clamp(2.35rem, 8.2vw, 6.2rem); line-height: .96; letter-spacing: -.045em; font-weight: 660; }
+h1 .role { display: block; margin-top: .2em; font-size: clamp(1.35rem, 4.3vw, 3.25rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 580; color: var(--soft); }
+h1 .c-ai { color: var(--ai); } h1 .c-data { color: var(--data); }
+.eyebrow { display: inline-flex; align-items: center; gap: .55rem; justify-self: start; padding: .35rem .9rem .35rem .65rem; border-radius: 99rem; background: var(--card); border: 1px solid var(--line); color: var(--soft); font-size: .875rem; font-weight: 560; }
+.live-dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--backend-l); box-shadow: 0 0 0 3px color-mix(in srgb, var(--backend-l) 22%, transparent); flex: none; }
+.intro { display: grid; gap: 1.25rem; }
+.intro > div { margin-top: .35rem; }
+.intro > div p:first-child { font-size: 1.1875rem; color: var(--soft); max-width: 46ch; }
 .scene { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-top: 1rem; }
 .scene::-webkit-scrollbar { display: none; }
 .sys { display: block; width: max(100%, 62rem); height: auto; max-width: none; margin-inline: auto; }
@@ -296,9 +301,10 @@ details { margin-top: 1rem; } summary { cursor: pointer; width: fit-content; pad
   .fan { animation: spin 9s linear infinite; } .node > :not(text):not(.plate) { transition: transform .18s; } .node:hover > :not(text):not(.plate), .node.hit > :not(text):not(.plate) { transform: translateY(-6px); } .orb { animation: bob 4s ease-in-out infinite alternate; }
   .dot { transition: scale .3s; } .query { transition: left .5s cubic-bezier(.3, 1.2, .5, 1), top .5s cubic-bezier(.3, 1.2, .5, 1); } .bucket i { transition: scale .2s, background-color .2s; } .cost i { transition: width .6s; } .guess i { transition: height .4s; }
   .ball, .keeper { transition: transform .4s cubic-bezier(.2, .7, .4, 1); } .atlas path { transition: opacity .4s; } .pin, .pin b { transition: opacity .3s, background-color .3s; } .ln { animation: show .25s calc(var(--i) * 55ms) backwards; }
+  .live-dot { animation: pulse 2.6s ease-in-out infinite; }
   .field { transition: color .2s ease, opacity .14s cubic-bezier(.22, 1, .36, 1), translate .16s cubic-bezier(.22, 1, .36, 1), filter .14s ease; }
 }
-@keyframes spin { to { transform: rotate(360deg); } } @keyframes bob { to { transform: translateY(-7px); } } @keyframes show { from { opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } } @keyframes bob { to { transform: translateY(-7px); } } @keyframes show { from { opacity: 0; } } @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--backend-l) 24%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--backend-l) 8%, transparent); } }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { animation: reveal .55s ease-in; } @keyframes reveal { from { clip-path: circle(0 at var(--tx) var(--ty)); } to { clip-path: circle(150% at var(--tx) var(--ty)); } }
 @media (max-width: 22.5rem) { .job { grid-template-columns: 5rem minmax(0, 1fr) auto; gap: .25rem .8rem; } .job h3 { font-size: 1.2rem; } .machines { grid-template-columns: 1fr; } .rows { min-height: 4.4rem; } .play, .ask, .api { grid-template-columns: minmax(0, 1fr); } .sentence { font-size: 1.35rem; } .mail, .links a { overflow-wrap: anywhere; } }

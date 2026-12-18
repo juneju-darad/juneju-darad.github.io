@@ -95,6 +95,9 @@ const I = {
   whatsapp: '<svg class="wa" viewBox="0 0 16 16" aria-hidden="true"><path fill="#25d366" d="M8 .5a7.5 7.5 0 0 0-6.45 11.33L.5 15.5l3.77-1.02A7.5 7.5 0 1 0 8 .5z"/><path fill="#fff" d="M5.6 4.3c-.17-.38-.35-.39-.51-.4h-.44a.84.84 0 0 0-.61.29c-.21.23-.8.78-.8 1.9s.82 2.2.93 2.36c.12.15 1.58 2.53 3.9 3.44 1.93.76 2.32.61 2.74.57.42-.04 1.35-.55 1.54-1.08.19-.53.19-.99.13-1.08-.06-.1-.21-.15-.44-.27-.23-.11-1.35-.67-1.56-.74-.21-.08-.36-.12-.51.11-.15.23-.59.74-.72.89-.13.15-.27.17-.5.06-.23-.12-.97-.36-1.84-1.14-.68-.61-1.14-1.36-1.27-1.59-.13-.23-.01-.35.1-.47.1-.1.23-.27.34-.4.11-.13.15-.23.23-.38.08-.15.04-.29-.02-.4-.06-.12-.5-1.25-.7-1.7z"/></svg>',
 };
 const wa = `https://wa.me/${person.phone}`;
+const roleHtml = esc(person.role)
+  .replace(/\bAI\b/, '<span class="c-ai">AI</span>')
+  .replace(/\bData\b/, '<span class="c-data">Data</span>');
 const contactButtons = () => `<p class="actions">
 <a class="btn solid" data-wa href="${wa}">${I.whatsapp}Message me</a>
 <a class="btn" data-mail href="mailto:${person.email}">${I.contact}Email</a>
@@ -198,9 +201,10 @@ ${each(dock, ([id, name, ic]) => `<a href="#${id}">${I[ic]}<span>${name}</span><
 <main id="main">
 <section class="hero" id="top">
 <div class="wrap intro">
-<h1>${esc(person.headline).replace(". ", ".<br>")}</h1>
+<p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>${esc(person.status)}</p>
+<h1>I'm ${esc(person.name)}.<span class="role">${roleHtml}.</span></h1>
 <div>
-<p>${esc(person.intro)}</p>
+<p>${esc(person.bio)}</p>
 ${contactButtons()}
 </div>
 </div>
