@@ -230,17 +230,6 @@ ${each(data.system.nodes, (n, i) => `<button type="button" class="d-${n.domain}"
 </div>
 </section>
 
-<section class="rate" aria-labelledby="rate-h">
-<div class="wrap">
-<h2 id="rate-h">What 50 billion records a day feels like</h2>
-<p class="odo" aria-hidden="true" data-count>0</p>
-<p>records would have gone through since you opened this page. That was the daily pace of one flow I looked after at ${company(data.rate.where, "Robi")}: about 578,000 every second.</p>
-<ul class="numbers">
-${each(data.numbers, (n) => `<li><b>${esc(n.value)}</b> ${esc(n.label)} ${company(n.where, n.short)}</li>`)}
-</ul>
-</div>
-</section>
-
 <section class="wrap" id="experience" aria-labelledby="exp-h">
 <h2 id="exp-h">Where I've worked</h2>
 <ol class="jobs">
@@ -260,6 +249,17 @@ ${r.summary ? `<p>${esc(r.summary)}</p>` : ""}
 </li>`)}
 </ol>
 ${each(data.education, (e) => `<p class="edu"><b>${esc(e.degree)}</b>, ${esc(e.school)}, ${span(e)}. ${esc(e.note)}.</p>`)}
+</section>
+
+<section class="rate" aria-labelledby="rate-h">
+<div class="wrap">
+<h2 id="rate-h">What 50 billion records a day feels like</h2>
+<p class="odo" aria-hidden="true" data-count>0</p>
+<p>records would have gone through since you opened this page. That was the daily pace of one flow I looked after at ${company(data.rate.where, "Robi")}: about 578,000 every second.</p>
+<ul class="numbers">
+${each(data.numbers, (n) => `<li><b>${esc(n.value)}</b> ${esc(n.label)} ${company(n.where, n.short)}</li>`)}
+</ul>
+</div>
 </section>
 
 <section class="wrap" id="labs" aria-labelledby="labs-h">
