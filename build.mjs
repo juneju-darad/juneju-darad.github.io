@@ -344,14 +344,13 @@ ${each(data.industries, (x) => `<li>
 <section class="wrap" id="ai" aria-labelledby="ai-h">
 <h2 id="ai-h">How I work with AI</h2>
 <p class="lead">I build AI systems, and I also build with them every day. Step through a cycle to see who owns what and which tools plug in.</p>
-<div class="ai-deck" data-stage="1" style="--p:25%;--ai-share:35%">
+<div class="ai-deck" data-stage="0" style="--p:0%;--ai-share:0%">
 <div class="ai-head">
 <p class="ai-badge"><span class="live-dot" aria-hidden="true"></span>Human-in-the-loop workflow</p>
-<button type="button" class="ai-play" id="ai-play" aria-pressed="false">${I.play}<span>Run a cycle</span></button>
 </div>
 <div class="ai-rail" role="group" aria-label="Engineering workflow stages">
 <span class="ai-track" aria-hidden="true"><i></i></span>
-${each(data.ai.stages, (s, i) => `<button type="button" class="ai-step" data-ai-step="${i}" aria-pressed="${i === 1}">
+${each(data.ai.stages, (s, i) => `<button type="button" class="ai-step" data-ai-step="${i}" aria-pressed="${i === 0}">
 <span class="ai-num">0${i + 1}</span>
 <b>${esc(s.name)}</b>
 <span class="ai-ratio">${s.me}/${100 - s.me}</span>
@@ -360,29 +359,29 @@ ${each(data.ai.stages, (s, i) => `<button type="button" class="ai-step" data-ai-
 <div class="ai-console">
 <div class="ai-main">
 <div class="ai-metric">
-<h3 id="ai-stage-name">${esc(data.ai.stages[1].name)}</h3>
-<p class="ai-pct" aria-live="polite"><span class="m">Me <b id="ai-me">${data.ai.stages[1].me}%</b></span><span class="a">AI <b id="ai-ai">${100 - data.ai.stages[1].me}%</b></span></p>
+<h3 id="ai-stage-name">${esc(data.ai.stages[0].name)}</h3>
+<p class="ai-pct"><span class="m">Me <b id="ai-me">${data.ai.stages[0].me}%</b></span><span class="a">AI <b id="ai-ai">${100 - data.ai.stages[0].me}%</b></span></p>
 </div>
-<div class="ai-segs" id="ai-segs" aria-hidden="true">${Array.from({ length: 20 }, (_, k) => `<i class="${k < Math.round(data.ai.stages[1].me / 5) ? "m" : "a"}"></i>`).join("")}</div>
-<p class="ai-copy" id="ai-stage-text">${esc(data.ai.stages[1].text)}</p>
+<div class="ai-segs" id="ai-segs" aria-hidden="true">${Array.from({ length: 20 }, (_, k) => `<i class="${k < Math.round(data.ai.stages[0].me / 5) ? "m" : "a"}"></i>`).join("")}</div>
+<p class="ai-copy" id="ai-stage-text">${esc(data.ai.stages[0].text)}</p>
 <div class="ai-roles">
-<div class="ai-role me"><span>Me</span><p id="ai-me-role">${esc(data.ai.stages[1].meRole)}</p></div>
-<div class="ai-role bot"><span>AI</span><p id="ai-ai-role">${esc(data.ai.stages[1].aiRole)}</p></div>
+<div class="ai-role me"><span>Me</span><p id="ai-me-role">${esc(data.ai.stages[0].meRole)}</p></div>
+<div class="ai-role bot"><span>AI</span><p id="ai-ai-role">${esc(data.ai.stages[0].aiRole)}</p></div>
 </div>
 </div>
 <div class="ai-trace" aria-label="Stage execution trace">
-<div class="ai-trace-head"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="ai-trace-label">stage_02 · plan.trace</span></div>
+<div class="ai-trace-head"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="ai-trace-label">stage_01 · decide.trace</span></div>
 <ol class="ai-log" id="ai-log">
-${data.ai.stages[1].trace.map(([tag, msg], idx) => `<li style="--i:${idx}"><b class="tag t-${tag.toLowerCase()}">${esc(tag)}</b><span>${esc(msg)}</span></li>`).join("")}
+${data.ai.stages[0].trace.map(([tag, msg], idx) => `<li style="--i:${idx}"><b class="tag t-${tag.toLowerCase()}">${esc(tag)}</b><span>${esc(msg)}</span></li>`).join("")}
 </ol>
 </div>
 </div>
 <div class="ai-tools-head">
 <span>Connected stack</span>
-<span class="ai-tools-hint" id="ai-tools-hint">Active in Plan · click a tool to inspect</span>
+<span class="ai-tools-hint" id="ai-tools-hint">Active in Decide · click a tool to inspect</span>
 </div>
 <div class="ai-tools" role="group" aria-label="AI tools">
-${each(data.ai.tools, (t) => `<button type="button" class="ai-tool${data.ai.stages[1].tools.includes(t.id) ? " on" : ""}" data-ai-tool="${esc(t.id)}" aria-pressed="false">
+${each(data.ai.tools, (t) => `<button type="button" class="ai-tool${data.ai.stages[0].tools.includes(t.id) ? " on" : ""}" data-ai-tool="${esc(t.id)}" aria-pressed="false">
 <span class="ai-tool-top"><b>${esc(t.name)}</b><span class="ai-chip">${esc(t.tag)}</span></span>
 <span class="ai-tool-use">${esc(t.use)}</span>
 </button>`)}

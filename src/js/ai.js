@@ -5,7 +5,6 @@
     const stages = data.aiStages || [];
     const steps = $$("[data-ai-step]", deck);
     const tools = $$("[data-ai-tool]", deck);
-    const playBtn = $("#ai-play", deck);
     const stageName = $("#ai-stage-name", deck);
     const stageText = $("#ai-stage-text", deck);
     const mePct = $("#ai-me", deck);
@@ -17,7 +16,7 @@
     const log = $("#ai-log", deck);
     const hint = $("#ai-tools-hint", deck);
 
-    let current = 1, focusedTool = null, playing = false, timer = 0;
+    let current = 0, focusedTool = null;
 
     const renderTrace = (stage, idx) => {
       traceLabel.textContent = `stage_0${idx + 1} · ${stage.name.toLowerCase()}.trace`;
@@ -77,36 +76,11 @@
       syncHighlight();
     };
 
-    const stopPlay = () => {
-      if (!playing) return;
-      playing = false;
-      clearInterval(timer);
-      timer = 0;
-      playBtn.setAttribute("aria-pressed", "false");
-      $("span", playBtn).textContent = "Run a cycle";
-    };
-
-    const startPlay = () => {
-      if (playing) return stopPlay();
-      focusedTool = null;
-      playing = true;
-      playBtn.setAttribute("aria-pressed", "true");
-      $("span", playBtn).textContent = "Running…";
-      select(0);
-      const stepMs = moving() ? 1650 : 900;
-      timer = setInterval(() => {
-        if (!visible(deck)) return;
-        if (current >= stages.length - 1) { stopPlay(); return; }
-        select(current + 1);
-      }, stepMs);
-    };
-
     steps.forEach((btn, i) => {
-      btn.addEventListener("click", () => { stopPlay(); select(i); });
+      btn.addEventListener("click", () => select(i));
       btn.addEventListener("keydown", (e) => {
         if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
         e.preventDefault();
-        stopPlay();
         const next = (i + (e.key === "ArrowRight" ? 1 : -1) + steps.length) % steps.length;
         select(next);
         steps[next].focus();
@@ -115,7 +89,6 @@
 
     tools.forEach((btn) => {
       btn.addEventListener("click", () => {
-        stopPlay();
         const id = btn.dataset.aiTool;
         focusedTool = focusedTool === id ? null : id;
         if (focusedTool && !stages[current].tools.includes(focusedTool)) {
@@ -127,8 +100,11 @@
       });
     });
 
-    playBtn.addEventListener("click", startPlay);
     watcher.observe(deck);
-    select(1);
+    select(0);
+    setInterval(() => {
+      if (!moving() || !visible(deck) || focusedTool || deck.matches(":hover, :focus-within")) return;
+      select(current + 1);
+    }, 2200);
   }
 }

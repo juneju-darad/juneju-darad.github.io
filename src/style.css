@@ -244,9 +244,6 @@ details { margin-top: 1rem; } summary { cursor: pointer; width: fit-content; pad
 .ai-deck :focus-visible { outline-color: #8ea4ff; }
 .ai-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1.5rem; }
 .ai-badge { display: inline-flex; align-items: center; gap: .55rem; font: 600 .8125rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #b4bbc7; }
-.ai-play { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem 1rem; border-radius: 99rem; background: #1d222d; border: 1px solid #343c4d; color: #f0f2f5; font-size: .9375rem; font-weight: 600; }
-.ai-play:hover { background: #262d3c; border-color: #5a657d; }
-.ai-play[aria-pressed="true"] { background: #f26a2e; border-color: #f26a2e; color: #160802; }
 .ai-rail { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
 .ai-track { display: none; }
 .ai-step { position: relative; z-index: 1; display: grid; gap: .2rem; justify-items: start; text-align: left; padding: .75rem .85rem; border-radius: 1rem; background: #161922; border: 1px solid #262c38; color: #b4bbc7; }
@@ -359,7 +356,7 @@ details { margin-top: 1rem; } summary { cursor: pointer; width: fit-content; pad
   .dot { transition: scale .3s; } .query { transition: left .5s cubic-bezier(.3, 1.2, .5, 1), top .5s cubic-bezier(.3, 1.2, .5, 1); } .bucket i { transition: scale .2s, background-color .2s; } .cost i { transition: width .6s; } .guess i { transition: height .4s; }
   .ball, .keeper { transition: transform .4s cubic-bezier(.2, .7, .4, 1); } .atlas path { transition: opacity .4s; } .pin, .pin b { transition: opacity .3s, background-color .3s; } .ln { animation: show .25s calc(var(--i) * 55ms) backwards; }
   .live-dot { animation: pulse 2.6s ease-in-out infinite; }
-  .ai-step, .ai-tool, .ai-play, .ai-segs i { transition: background-color .2s, border-color .2s, color .2s, opacity .2s, box-shadow .25s, transform .15s; }
+  .ai-step, .ai-tool, .ai-segs i { transition: background-color .2s, border-color .2s, color .2s, opacity .2s, box-shadow .25s, transform .15s; }
   .ai-track i { transition: width .35s cubic-bezier(.22, 1, .36, 1); }
   .ai-log li { animation: show .22s calc(var(--i) * 55ms) backwards; }
   .field { transition: color .2s ease, opacity .14s cubic-bezier(.22, 1, .36, 1), translate .16s cubic-bezier(.22, 1, .36, 1), filter .14s ease; }
