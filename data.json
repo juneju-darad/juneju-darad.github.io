@@ -463,44 +463,92 @@
       {
         "name": "Decide",
         "me": 100,
-        "text": "What to build, for whom, and what must never break. That part stays with me."
+        "text": "What to build, for whom, and what must never break. That part stays with me.",
+        "meRole": "Problem, scope, and what must never break",
+        "aiRole": "None — stays 100% human",
+        "tools": ["brain"],
+        "trace": [
+          ["ME", "define goal, audience & non-negotiables"],
+          ["MCP", "pull past decisions from second brain"],
+          ["GATE", "human-only stage · AI locked at 0%"]
+        ]
       },
       {
         "name": "Plan",
         "me": 65,
-        "text": "I write the constraints. An agent drafts the plan, and I cut it down."
+        "text": "I write the constraints. An agent drafts the plan, and I cut it down.",
+        "meRole": "Constraints, architecture, and cutting scope",
+        "aiRole": "Drafting initial options and step plans",
+        "tools": ["claude", "cursor", "brain"],
+        "trace": [
+          ["ME", "write constraints & hard boundaries"],
+          ["AI", "draft architecture & step-by-step plan"],
+          ["ME", "trim complexity · lock final plan"]
+        ]
       },
       {
         "name": "Build",
         "me": 25,
-        "text": "Coding agents write most of the first version, in small steps I can follow."
+        "text": "Coding agents write most of the first version, in small steps I can follow.",
+        "meRole": "Steering direction & reviewing every step",
+        "aiRole": "Writing most of the first version in small diffs",
+        "tools": ["claude", "cursor", "codex", "brain"],
+        "trace": [
+          ["MCP", "load repo conventions & context"],
+          ["AI", "implement first version in small steps"],
+          ["ME", "review diffs & steer edge cases"]
+        ]
       },
       {
         "name": "Test",
         "me": 45,
-        "text": "Agents write and run the tests. I choose what has to be proven."
+        "text": "Agents write and run the tests. I choose what has to be proven.",
+        "meRole": "Choosing what behaviour must be proven",
+        "aiRole": "Writing and running automated test suites",
+        "tools": ["claude", "codex"],
+        "trace": [
+          ["ME", "specify invariants & failure modes"],
+          ["AI", "write fixtures & run full test suite"],
+          ["GATE", "all assertions green · zero regressions"]
+        ]
       },
       {
         "name": "Ship",
         "me": 90,
-        "text": "Nothing reaches production or another person without my approval."
+        "text": "Nothing reaches production or another person without my approval.",
+        "meRole": "Final review and explicit go/no-go approval",
+        "aiRole": "Pre-flight checks & PR prep — never ships alone",
+        "tools": ["claude", "brain"],
+        "trace": [
+          ["AI", "run final checks & prepare summary"],
+          ["GATE", "awaiting explicit human approval"],
+          ["ME", "approve & ship to production"]
+        ]
       }
     ],
     "tools": [
       {
+        "id": "claude",
         "name": "Claude Code",
+        "tag": "Primary agent",
         "use": "My main coding agent, for building, refactoring and reviews."
       },
       {
+        "id": "cursor",
         "name": "Cursor",
+        "tag": "In-editor",
         "use": "Working inside the editor: plan first, then agent mode."
       },
       {
+        "id": "codex",
         "name": "Codex",
+        "tag": "Second opinion",
         "use": "A second opinion and parallel tasks."
       },
       {
+        "id": "brain",
         "name": "My second brain",
+        "tag": "MCP memory",
         "use": "A personal knowledge base on Postgres and embeddings. Every agent reads it over MCP, so I never explain myself twice."
       }
     ]

@@ -182,7 +182,7 @@ const html = `<!doctype html>
 <script>${boot}</script>
 <style>${read("src/style.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/ ?([{};,>]) ?/g, "$1")}</style>
 <script type="application/ld+json">${json(jsonLd)}</script>
-<script type="application/json" id="data">${json({ nodes: data.system.nodes.map(({ name, domain, text, fact }) => ({ name, domain, text, fact: link(fact) })), perDay: data.rate.perDay, notes, wa, mail: person.email })}</script>
+<script type="application/json" id="data">${json({ nodes: data.system.nodes.map(({ name, domain, text, fact }) => ({ name, domain, text, fact: link(fact) })), perDay: data.rate.perDay, notes, aiStages: data.ai.stages, wa, mail: person.email })}</script>
 <script src="/main.js" defer></script>
 </head>
 <body>
@@ -343,13 +343,51 @@ ${each(data.industries, (x) => `<li>
 
 <section class="wrap" id="ai" aria-labelledby="ai-h">
 <h2 id="ai-h">How I work with AI</h2>
-<p class="lead">I build AI systems, and I also build with them every day. This is roughly who does what.</p>
-<ol class="split">
-${each(data.ai.stages, (s) => `<li><h3>${esc(s.name)}</h3><div class="meter" style="--me:${s.me}%" aria-hidden="true"><i>Me</i><i>AI</i></div><p>${esc(s.text)}</p></li>`)}
+<p class="lead">I build AI systems, and I also build with them every day. Step through a cycle to see who owns what and which tools plug in.</p>
+<div class="ai-deck" data-stage="1" style="--p:25%;--ai-share:35%">
+<div class="ai-head">
+<p class="ai-badge"><span class="live-dot" aria-hidden="true"></span>Human-in-the-loop workflow</p>
+<button type="button" class="ai-play" id="ai-play" aria-pressed="false">${I.play}<span>Run a cycle</span></button>
+</div>
+<div class="ai-rail" role="group" aria-label="Engineering workflow stages">
+<span class="ai-track" aria-hidden="true"><i></i></span>
+${each(data.ai.stages, (s, i) => `<button type="button" class="ai-step" data-ai-step="${i}" aria-pressed="${i === 1}">
+<span class="ai-num">0${i + 1}</span>
+<b>${esc(s.name)}</b>
+<span class="ai-ratio">${s.me}/${100 - s.me}</span>
+</button>`)}
+</div>
+<div class="ai-console">
+<div class="ai-main">
+<div class="ai-metric">
+<h3 id="ai-stage-name">${esc(data.ai.stages[1].name)}</h3>
+<p class="ai-pct" aria-live="polite"><span class="m">Me <b id="ai-me">${data.ai.stages[1].me}%</b></span><span class="a">AI <b id="ai-ai">${100 - data.ai.stages[1].me}%</b></span></p>
+</div>
+<div class="ai-segs" id="ai-segs" aria-hidden="true">${Array.from({ length: 20 }, (_, k) => `<i class="${k < Math.round(data.ai.stages[1].me / 5) ? "m" : "a"}"></i>`).join("")}</div>
+<p class="ai-copy" id="ai-stage-text">${esc(data.ai.stages[1].text)}</p>
+<div class="ai-roles">
+<div class="ai-role me"><span>Me</span><p id="ai-me-role">${esc(data.ai.stages[1].meRole)}</p></div>
+<div class="ai-role bot"><span>AI</span><p id="ai-ai-role">${esc(data.ai.stages[1].aiRole)}</p></div>
+</div>
+</div>
+<div class="ai-trace" aria-label="Stage execution trace">
+<div class="ai-trace-head"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="ai-trace-label">stage_02 · plan.trace</span></div>
+<ol class="ai-log" id="ai-log">
+${data.ai.stages[1].trace.map(([tag, msg], idx) => `<li style="--i:${idx}"><b class="tag t-${tag.toLowerCase()}">${esc(tag)}</b><span>${esc(msg)}</span></li>`).join("")}
 </ol>
-<dl class="kit">
-${each(data.ai.tools, (t) => `<div><dt>${esc(t.name)}</dt><dd>${esc(t.use)}</dd></div>`)}
-</dl>
+</div>
+</div>
+<div class="ai-tools-head">
+<span>Connected stack</span>
+<span class="ai-tools-hint" id="ai-tools-hint">Active in Plan · click a tool to inspect</span>
+</div>
+<div class="ai-tools" role="group" aria-label="AI tools">
+${each(data.ai.tools, (t) => `<button type="button" class="ai-tool${data.ai.stages[1].tools.includes(t.id) ? " on" : ""}" data-ai-tool="${esc(t.id)}" aria-pressed="false">
+<span class="ai-tool-top"><b>${esc(t.name)}</b><span class="ai-chip">${esc(t.tag)}</span></span>
+<span class="ai-tool-use">${esc(t.use)}</span>
+</button>`)}
+</div>
+</div>
 </section>
 
 <section class="wrap" id="builds" aria-labelledby="builds-h">
@@ -482,7 +520,7 @@ rmSync(new URL("dist", root), { recursive: true, force: true });
 mkdirSync(new URL("dist", root));
 cpSync(new URL("static", root), new URL("dist", root), { recursive: true });
 write("index.html", html.replace(/\n\s*\n/g, "\n"));
-const parts = ["core", "system", "labs", "life"].map((f) => read(`src/js/${f}.js`)).join("\n");
+const parts = ["core", "system", "labs", "ai", "life"].map((f) => read(`src/js/${f}.js`)).join("\n");
 write("main.js", `(() => {\n${parts}})();\n`);
 write("resume.json", JSON.stringify(resume, null, 2) + "\n");
 write("llms.txt", llms);
