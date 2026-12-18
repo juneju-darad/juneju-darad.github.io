@@ -46,7 +46,6 @@ main > .hero { padding-top: clamp(1.5rem, 5vh, 3.5rem); }
 
 /* top bar and dock */
 .top { display: flex; align-items: center; gap: 1rem; padding-block: 1.1rem; }
-.name { font: 650 1.125rem var(--display); text-decoration: none; white-space: nowrap; }
 .clock { margin-left: auto; color: var(--soft); font-variant-numeric: tabular-nums; font-size: .9375rem; white-space: nowrap; }
 .tools { display: flex; gap: .25rem; }
 .tools button { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; }
@@ -68,6 +67,7 @@ main > .hero { padding-top: clamp(1.5rem, 5vh, 3.5rem); }
 
 /* hero */
 h1 { font-size: clamp(2.35rem, 8.2vw, 6.2rem); line-height: .96; letter-spacing: -.045em; font-weight: 660; }
+h1 .hi { color: var(--soft); font-weight: 500; }
 h1 .role { display: block; margin-top: .2em; font-size: clamp(1.35rem, 4.3vw, 3.25rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 580; color: var(--soft); }
 h1 .c-ai { color: var(--ai); } h1 .c-data { color: var(--data); }
 .eyebrow { display: inline-flex; align-items: center; gap: .55rem; justify-self: start; padding: .35rem .9rem .35rem .65rem; border-radius: 99rem; background: var(--card); border: 1px solid var(--line); color: var(--soft); font-size: .875rem; font-weight: 560; }
@@ -277,7 +277,7 @@ details { margin-top: 1rem; } summary { cursor: pointer; width: fit-content; pad
 .links { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin-top: .75rem; } .links a { display: inline-block; padding: .4rem 0; }
 
 @media (max-width: 30rem) {
-  .top { flex-wrap: wrap; row-gap: .25rem; } .tools { margin-left: auto; } .clock { order: 3; flex-basis: 100%; margin-left: 0; font-size: .875rem; }
+  .clock { font-size: .875rem; }
   .dock { gap: 0; } .dock a { padding-inline: .5rem; font-size: .875rem; } .task b { font-size: .72rem; } .task { padding-inline: .6rem; } .machine { padding: .6rem; } .rows { gap: .25rem; min-height: 15.5rem; } .rows i { width: 1.85rem; height: 1.85rem; }
 }
 @media (max-width: 22.5rem) { .dock a[aria-current] span { max-width: 0; padding: 0; } .dock a { padding-inline: .55rem; } }

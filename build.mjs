@@ -188,7 +188,6 @@ const html = `<!doctype html>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top wrap">
-<a class="name" href="#top">${esc(person.name)}</a>
 <p class="clock"><span data-clock hidden></span></p>
 <div class="tools">
 <button type="button" id="motion" aria-pressed="false" aria-label="Pause motion">${I.pause}${I.play}</button>
@@ -202,7 +201,7 @@ ${each(dock, ([id, name, ic]) => `<a href="#${id}">${I[ic]}<span>${name}</span><
 <section class="hero" id="top">
 <div class="wrap intro">
 <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>${esc(person.status)}</p>
-<h1>I'm ${esc(person.name)}.<span class="role">${roleHtml}.</span></h1>
+<h1><span class="hi">I'm</span> ${esc(person.name)}.<span class="role">${roleHtml}.</span></h1>
 <div>
 <p>${esc(person.bio)}</p>
 ${contactButtons()}
