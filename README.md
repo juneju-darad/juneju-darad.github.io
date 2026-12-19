@@ -12,7 +12,7 @@ Plain HTML, CSS and JavaScript. No framework and no dependencies.
 
 ## Edit
 
-All content is in `data.json`. Change it, push to `main`, and GitHub Actions rebuilds and deploys the site.
+All content is in `data.json`. The source is kept in a private repo and copied here by GitHub Actions, which then rebuilds and deploys the site. Changes made here are overwritten.
 
 The CV is `static/MJ_Darad_CV.pdf`. Replace the file to update it.
 
