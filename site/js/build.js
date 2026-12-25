@@ -1,35 +1,56 @@
-// "Try what I build at work": the dashboard, then its back, then the platform underneath. The scroll turns the pages, the three buttons do it too.
-// While the back is shown the scroll also walks the way of the rows, step by step, from the raw changes to the report.
-import { $, $$, animate, calm, clamp, el, mix, scroll, smooth } from "./kit.js";
-import { dashboard } from "./dash.js";
-import { arch } from "./arch.js";
+// "Try what I build at work": four parts on one menu. In parts 1 to 3 the visitor attacks something he built, part 4 is the dashboard with what stands behind it.
+// The scroll walks through everything in order. The menu and the tabs go to their place at once, they do not ride through what lies between.
+import { $, $$, clamp, loop, scroll } from "./kit.js";
+import { bi, layerPlace, stepPlace, waySteps } from "./bi.js";
+import { unit } from "./try.js";
+import { data } from "./try-data.js";
+import { ai } from "./try-ai.js";
+import { backend } from "./try-backend.js";
 
-const STOPS = [0.12, 0.52, 0.93]; // where each page stands still, counted on the way of the three pages alone
-const IN = 0.257, OUT = 0.779; // between these two parts of the whole scroll the back stays, and its steps take turns
-export const waySteps = 6;
-// the whole scroll, as a place on the way of the three pages: the back takes most of the room, the turns keep their length
-const pageAt = (q) => (q < IN ? (q / IN) * 0.44 : q < OUT ? 0.44 + ((q - IN) / (OUT - IN)) * 0.18 : 0.62 + ((q - OUT) / (1 - OUT)) * 0.38);
-const whole = (p) => (p < 0.44 ? (p / 0.44) * IN : p < 0.62 ? IN + ((p - 0.44) / 0.18) * (OUT - IN) : OUT + ((p - 0.62) / 0.38) * (1 - OUT));
-// which step of the back is on, and how far through it: none in front of the dashboard, the first while the page turns, the last while it shrinks
-const stepAt = (q) => { if (pageAt(q) < 0.26) return [-1, 0]; if (q < IN) return [0, 0]; if (q >= OUT) return [waySteps - 1, 1]; const s = ((q - IN) / (OUT - IN)) * waySteps, k = Math.min(waySteps - 1, Math.floor(s)); return [k, s - k]; };
-export let buildStop = () => 0, stepStop = () => 0;
-export function build(D, tip) {
-  const sec = $("#build"), area = $("#build-area"), frame = $("#frame"), plan = $("#plan"), note = $("#build-note"), say = $("span", note), steps = $$("#build-steps button"), rest = el("span", "", "Sample data. Change a filter or click a number.");
-  const dash = dashboard(frame, D, tip), route = el("span"), A = arch(plan, route); let page = -1, sunk = 0, run = null, idle = 0;
-  const show = (k) => { if (k === page) return; page = k; steps.forEach((b, i) => b.setAttribute("aria-current", i === k)); note.replaceChildren([rest, dash.note, route][k]); plan.dataset.on = k === 2 ? "1" : "0"; if (k === 2) A.start(); };
-  const at = (p) => { const turn = smooth(clamp((p - 0.26) / 0.18)), want = clamp((p - 0.62) / 0.2); dash.setX(1 - turn); run?.stop(); clearTimeout(idle); sink(want, p, turn);
-    // whoever stops half way never looks at a half-shrunk page: it finishes by itself
-    if (!calm && want > 0 && want < 1) idle = setTimeout(() => (run = animate(want, want > 0.4 ? 1 : 0, { duration: 0.6, ease: "easeInOut", onUpdate: (v) => sink(v, p, turn) })), 200);
+const LEAD = 480 / 1060; // style.css: the section is 1060vh high, 480vh of them belong to parts 1 to 3
+const NAMES = ["Data engineering", "AI engineering", "Backend engineering", "BI and analytics"];
+const TABS = [["Break the pipeline", "The code that saves it", "Where I ran this"], ["Make it lie", "The rules that hold it", "Where I ran this"], ["Knock it over", "The code that holds it", "Where I ran this"], ["The dashboard", "The SQL and tests behind it", "The platform I built at FundedNext"]];
+const BOARD = 9; // the view after the nine layers of parts 1 to 3: number 4, which walks through its own layers
+
+/** jump(y) brings the page to a place at once */
+export function build(D, tip, jump) {
+  const sec = $("#build"), tabs = $$("#build-steps button"), menu = $$("#four button"), line = $("#four i"); let at = -1, soft = false, held = null;
+  const size = () => { const u = unit().toFixed(4); sec.style.setProperty("--u", u + "px"); sec.style.setProperty("--z", u); }; size(); addEventListener("resize", size);
+  const bars = (on, p) => tabs.forEach((b, i) => { b.setAttribute("aria-current", i === on); b.style.setProperty("--p", clamp(p[i])); });
+  const tries = [data(), ai(), backend()], board = bi(D, tip, (k, p) => { if (at === BOARD) bars(k, p); }), views = [...tries.flatMap((t) => t.layers), $("#bi")], partOf = (i) => Math.min(3, Math.floor(i / 3));
+  // the black piece of the line beside the menu, or above it on a narrow screen
+  const mark = () => { const b = menu[partOf(Math.max(0, at))]; for (const [k, v] of [["--x", b.offsetLeft], ["--y", b.offsetTop], ["--w", b.offsetWidth], ["--h", b.offsetHeight]]) line.style.setProperty(k, v + "px"); }; new ResizeObserver(mark).observe($("#four"));
+  const show = (i) => {
+    if (i === at) return; const part = partOf(i), other = at < 0 || part !== partOf(at); at = i;
+    views.forEach((v, k) => { v.classList.toggle("on", k === i); v.classList.toggle("gone", k < i); v.inert = k !== i; });
+    if (other) { tabs.forEach((b, k) => (b.textContent = TABS[part][k])); menu.forEach((b, k) => b.setAttribute("aria-current", k === part)); mark(); }
+    tries.forEach((t, k) => t.show(i === k * 3)); sec.dispatchEvent(new Event("place"));
   };
-  const sink = (v, p, turn) => {
-    const out = smooth(v); sunk = out; show(out > 0.6 ? 2 : turn > 0.5 ? 1 : 0); steps.forEach((b, i) => b.style.setProperty("--p", clamp([p / 0.35, (p - 0.35) / 0.34, (p - 0.69) / 0.24][i])));
-    // the whole frame shrinks into the node "dbt and SQL" of the plan
-    const h = A.home(), w = area.clientWidth, H = area.clientHeight, k = mix(1, 0.075, out); frame.style.transform = out ? `translate(${(h.x - 0.5) * w * out}px, ${(h.y - 0.5) * H * out}px) scale(${k})` : ""; frame.style.opacity = clamp((1 - out) * 5); frame.style.visibility = out >= 1 ? "hidden" : ""; frame.style.pointerEvents = out > 0.05 ? "none" : "";
-    plan.style.opacity = clamp((out - 0.35) * 2.2); plan.style.visibility = out < 0.3 ? "hidden" : ""; plan.style.transform = `scale(${mix(1.05, 1, clamp((out - 0.3) / 0.7))})`; plan.style.pointerEvents = out > 0.95 ? "" : "none";
+
+  // ------------------------------------------------ places on the way down
+  const top = () => scrollY + sec.getBoundingClientRect().top - 56, lead = () => sec.offsetHeight * LEAD, rest = () => sec.offsetHeight * (1 - LEAD) - innerHeight + 56;
+  const place = (part, k) => top() + (part < 3 ? (lead() * (part * 3 + k + 0.5)) / 9 : lead() + layerPlace(k) * rest()), step = (i) => top() + lead() + stepPlace(i) * rest();
+  scroll((q) => {
+    const all = lead() + rest(), y = q * all; if (held !== null && Math.abs(y - held) < innerHeight) return;
+    if (y < lead()) { const z = Math.min(8.999, (y / lead()) * 9), i = Math.floor(z), k = i % 3; show(i); bars(k, [0, 1, 2].map((j) => (j < k ? 1 : j === k ? z - i : 0))); board.at(0); } else { show(BOARD); board.at((y - lead()) / rest(), soft); }
+    soft = false;
+  }, { target: sec, offset: ["start 56px", "end end"] });
+  // a keyboard on the screen moves the page while somebody types: the part he types into stays
+  sec.addEventListener("focusin", (e) => { if (e.target.matches("input")) held = scrollY - top(); });
+  sec.addEventListener("focusout", () => { if (held === null) return; held = null; if (at < BOARD && Math.abs(scrollY - place(partOf(at), at % 3)) > lead() / 18) jump(place(partOf(at), at % 3)); });
+
+  const go = (part, k) => { soft = part === 3 && at === BOARD; jump(place(part, k)); };
+  menu.forEach((b, i) => (b.onclick = () => go(i, 0))); tabs.forEach((b, k) => (b.onclick = () => go(partOf(at), k)));
+  $("#four").addEventListener("keydown", (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], i = menu.indexOf(e.target) + d; if (!d) return; e.preventDefault(); if (menu[i]) { menu[i].focus(); go(i, 0); } });
+  // only the part on the screen moves
+  loop(sec, (dt) => { if (at % 3 === 0 && at < BOARD && sec.getBoundingClientRect().top < innerHeight * 0.4) tries[at / 3].tick(dt); }, "0px");
+
+  // ------------------------------------------------ for the button of the next step and for the tour
+  const way = () => [...Array.from({ length: 9 }, (_, i) => [place(partOf(i), i % 3), i, i % 3 || !i ? "Next layer" : NAMES[partOf(i)]]), [place(3, 0), BOARD, NAMES[3]], ...Array.from({ length: waySteps }, (_, i) => [step(i), BOARD, i ? "Next step" : "Next layer"]), [place(3, 2), BOARD, "Next layer"]];
+  return {
+    place, step,
+    /** the next place below: [where, which view, what the button says] */
+    next: () => { const y = scrollY; if (y < top() - 12) return way()[0]; return way().find(([p, i]) => (at < BOARD ? i > at : i === BOARD && p > y + 12)); },
+    tour: (part) => { jump(place(part, 0)); show(part * 3); tries[part].tour(); },
   };
-  scroll((q) => { dash.free(); const p = pageAt(q); at(calm ? STOPS.reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a)) : p); dash.step(...stepAt(q)); }, { target: sec, offset: ["start 56px", "end end"] });
-  const to = (q) => scrollY + sec.getBoundingClientRect().top - 56 + q * (sec.offsetHeight - innerHeight + 56);
-  stepStop = (i) => to(IN + ((i + 0.5) / waySteps) * (OUT - IN)); // the middle of a step
-  buildStop = (k) => (k === 1 ? stepStop(0) : to(whole(STOPS[k])));
-  return { steps };
 }

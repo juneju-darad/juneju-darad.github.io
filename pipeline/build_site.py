@@ -4,10 +4,10 @@
 dist/ holds only what the page loads, about 1 MB. A file that is no longer in site/ leaves dist/ too.
 Pictures in site/quicksight/ go along only when quicksight/shots.json lists them.
 
-The page lives at two addresses, built from the same files:
-  - in a repository of its own (https://<name>.github.io/<repository>/), hidden from search engines
+The page can stand in two kinds of places:
   - as the main site (https://<name>.github.io/), open to search engines. There the files of main_site/ go along:
     the CV the page links to and the privacy page, which stand only at that address.
+  - in a repository of its own (https://<name>.github.io/<repository>/), hidden from search engines.
 On GitHub the name of the repository says which one it is. Here: --main.
 
     python pipeline/build_site.py            # dist/

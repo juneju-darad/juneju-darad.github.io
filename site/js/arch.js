@@ -1,5 +1,5 @@
 // The platform he built at FundedNext, as an architecture diagram. One route after the other lights up and says what it is good for.
-import { $, animate, calm, el, loop, motion, pic, sv } from "./kit.js";
+import { $$, animate, calm, el, loop, motion, pic, sv } from "./kit.js";
 
 // key: name, small line, logos, place on a wide screen [x, y], place on a narrow screen [x, y], in percent of the drawing
 const N = {
@@ -27,7 +27,7 @@ export function arch(root, note) {
   E.forEach((e) => { const base = sv("path", { class: "edge" }), hot = sv("path", { class: "hot", pathLength: 100 }), run = sv("path", { class: "run" }), tip = sv("path", { class: "tip-arrow", d: "M-7 -4.5 L0 0 L-7 4.5" }); svg.append(base, hot, run, tip); edges[e] = { base, hot, run, tip }; });
   let W = 0, H = 0, tall = false, cur = -1, clock = 0, held = false;
   const place = () => {
-    const b = root.getBoundingClientRect(), k = root.offsetWidth / (b.width || 1); W = root.offsetWidth; H = root.offsetHeight; if (!W) return; tall = W < 860; root.classList.toggle("tall", tall); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const b = root.getBoundingClientRect(), k = root.offsetWidth / (b.width || 1); W = root.offsetWidth; H = root.offsetHeight; if (!W) return; tall = W < 760; root.classList.toggle("tall", tall); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     for (const key in N) { const [x, y] = N[key][tall ? 4 : 3]; nodes[key].style.left = x + "%"; nodes[key].style.top = y + "%"; }
     const spot = (key) => { const ic = nodes[key].firstChild, n = nodes[key]; return { x: n.offsetLeft, y: n.offsetTop - n.offsetHeight / 2 + ic.offsetTop + ic.offsetHeight / 2, r: ic.offsetHeight / 2 + 7, w: ic.offsetWidth / 2 + 9, up: n.offsetHeight / 2 }; };
     for (const e in edges) {
@@ -40,7 +40,7 @@ export function arch(root, note) {
   const light = (k) => { cur = k; clock = 0; const on = new Set(ROUTES[k][0].split(" ")), ns = new Set([...on].flatMap((e) => e.split("-"))); for (const e in edges) { const h = on.has(e); edges[e].hot.classList.toggle("on", h); edges[e].run.classList.toggle("on", h); edges[e].tip.classList.toggle("on", h); if (h && !calm) animate(edges[e].hot, { strokeDashoffset: [100, 0] }, { duration: 0.55, delay: [...on].indexOf(e) * 0.32, ease: "easeInOut" }); } for (const n in nodes) nodes[n].classList.toggle("dim", !ns.has(n)); note.replaceChildren(el("b", "", ROUTES[k][1] + " "), ROUTES[k][2]); };
   const pick = (key) => { const i = ROUTES.findIndex((r) => r[0].split(/[ -]/).includes(key)); if (i >= 0) { held = true; light(i); } };
   for (const k in nodes) { nodes[k].onpointerenter = () => pick(k); nodes[k].onfocus = () => pick(k); nodes[k].onclick = () => pick(k); nodes[k].onpointerleave = () => { held = false; clock = 0; }; }
-  new ResizeObserver(place).observe(root); document.fonts.ready.then(place); place(); light(0);
+  new ResizeObserver(place).observe(root); document.fonts.ready.then(place); $$("img", root).forEach((i) => i.complete || i.addEventListener("load", place, { once: true })); place(); light(0); // a logo has its width only when it is there
   loop(root, (dt) => { if (motion.still || held || root.dataset.on !== "1") return; clock += dt; if (clock > 3.4) light((cur + 1) % ROUTES.length); });
   return { place, home: () => { const n = nodes.dbt; return { x: n.offsetLeft / W, y: (n.offsetTop - 14) / H }; }, start: () => light(0) };
 }

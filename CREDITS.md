@@ -6,7 +6,7 @@
 | Mona Sans, `site/fonts/mona-sans.woff2` | npm `@fontsource-variable/mona-sans` | SIL Open Font License 1.1 |
 | Most tool logos, DeepSeek, Antigravity, WhatsApp, LinkedIn | npm `@iconify-json/logos` | CC0 |
 | Fivetran | npm `@iconify-json/devicon` | MIT |
-| Spark, LangChain, LangGraph, OpenAI, Anthropic, Hive, MLflow, Oracle, Django, Cloudera, Bash, BigQuery, GitHub, X | npm `@iconify-json/simple-icons` | CC0 |
+| Spark, LangChain, LangGraph, OpenAI, Anthropic, Hive, MLflow, Oracle, Django, Cloudera, Bash, BigQuery, GitHub, X, NGINX | npm `@iconify-json/simple-icons` | CC0 |
 | AWS DMS, Amazon QuickSight | npm `aws-icons`, `aws-svg-icons` | MIT, icons by AWS |
 | Boomi | npm `@boomi/exosphere`, Boomi's own platform icon | BSD 3-Clause |
 

@@ -37,7 +37,7 @@ export function behind(root, D, pick) {
   }, () => lay());
   function lay() {
     const w = river.clientWidth, h = river.clientHeight, n = way.length; if (!w || !n) return;
-    const small = w < 850; river.classList.toggle("small", small); TOP = small ? 60 : 50; // no room for six names: only the chosen one is written
+    const small = w < 790; river.classList.toggle("small", small); TOP = small ? 60 : 50; // no room for six names: only the chosen one is written
     const end = small ? w - 4 : w - goal.offsetWidth - 22, rows = way.map(([k]) => D.models[k].rows), tall = (h - TOP) / 2 - 2, pitch = (end - 2) / n; size = clamp(w / 900, 1.1, 1.6);
     const want = (rows[0] * size * size * 21) / (pitch * 2 * tall), unit = ROUND.find((u) => u >= want) || 5000; note.textContent = `Sample data. One dot is ${count(unit)} rows. Written for Amazon Redshift, run on DuckDB here.`;
     X = Array.from({ length: n + 1 }, (_, k) => 2 + pitch * k); half = [...rows.map((r) => Math.max(1.4, tall * Math.sqrt(Math.min(1, r / rows[0])))), 0.6]; dots = []; goal.style.top = small ? "" : TOP + (h - TOP) / 2 + "px";
@@ -68,9 +68,9 @@ export function behind(root, D, pick) {
   function fit() {
     if (!read.clientHeight) return;
     const full = (box) => box.scrollHeight > box.clientHeight + 1, drop = (box, items) => { for (let i = items.length; i-- && full(box); ) items[i].style.display = "none"; };
-    const says = $(".b-says", code), lines = [...code.querySelectorAll(".ln,tr:not(:first-child)")], list = [...tests.querySelectorAll("li")]; says.hidden = false; [...lines, ...list].forEach((l) => (l.style.display = "")); brief();
+    const says = $(".b-says", code), lines = [...code.querySelectorAll(".ln,tr:not(:first-child)")], list = [...tests.querySelectorAll("li")]; says.hidden = false; [...lines, ...list].forEach((l) => (l.style.display = "")); brief(); if (says.scrollHeight > says.clientHeight + 2) says.hidden = true; // not even one sentence has room
     const main = lines.filter((l) => l.matches(".key,.twice")), chosen = main.find((l) => l.getAttribute("aria-pressed") === "true") || main[0];
-    drop(code, lines.slice(1).filter((l) => !main.includes(l))); if (full(code)) says.hidden = true; drop(code, main.filter((l) => l !== chosen && !l.matches(".twice"))); drop(tests, list.slice(1));
+    drop(code, lines.slice(1).filter((l) => !main.includes(l))); if (full(code)) says.hidden = true; drop(code, main.filter((l) => l !== chosen && !l.matches(".twice"))); if (main.length > 1) { drop(code, lines.slice(0, 1).filter((l) => !main.includes(l))); drop(code, main.slice(1)); } drop(tests, list.slice(1));
   }
   const hold = () => { held = true; steps.children[on]?.style.setProperty("--p", 1); }, free = () => { held = false; clock = 0; };
   // the mouse has left: what it pointed at goes, the step of the scroll comes back

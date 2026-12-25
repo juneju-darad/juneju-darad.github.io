@@ -2,9 +2,10 @@
 
 The code behind my portfolio: https://juneju-darad.github.io/
 
-The same page also stands at https://juneju-darad.github.io/bi/.
+An earlier version of the page stands at https://juneju-darad.github.io/bi/.
 
-The page shows where I worked and what changed there, and it lets you use a dashboard of the kind I build.
+The page shows where I worked and what changed there, and it lets you try what I build: a pipeline you can break,
+an AI you can lie to, an API you can knock over, and a dashboard.
 That dashboard is not a picture. A small pipeline stands behind it and runs every night:
 
 - a made-up field service marketplace: work orders, technicians, buyers, payments
@@ -31,6 +32,21 @@ I built this with AI coding agents: I set the questions, the rules and the check
 | `tests/check_page.py` | Tries the whole page in a browser at desktop and phone size. |
 | `.github/workflows/nightly.yml` | The nightly run and the deployment to GitHub Pages. |
 | `CREDITS.md` | The font, the motion library and the logos, with their licences. |
+
+## Three things you can attack
+
+"Try what I build at work" holds three small systems beside the dashboard. They run in the browser, with sample data.
+
+- **A pipeline you can break**, `site/js/try-data.js`: send orders twice or three days late, change a column, crash the load.
+- **An AI you can lie to**, `site/js/try-ai.js`: a small copy of the assistants I build. It has six pages of a made-up shop,
+  `site/js/small-ai/pages.js`, and answers with their sentences, word for word. It asks no AI and no server:
+  `site/js/small-ai/search.js` looks for the sentence in the browser. Nothing you type is kept or sent.
+  `tests/questions.json` holds 247 questions with the answer that is right.
+- **An API you can knock over**, `site/js/try-backend.js`: 10,000 people at once, one person who asks 500 times,
+  a server that goes off, somebody who tries the accounts of others.
+
+Each of them is a small model of a few numbers, and the dots are drawn from it. The sum at the bottom has to be right
+in every moment, so a test reads it on every frame of all twelve attacks.
 
 ## The dbt project
 

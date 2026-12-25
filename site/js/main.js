@@ -2,7 +2,8 @@ import { $, $$, animate, calm, clamp, motion, nap } from "./kit.js";
 import { map } from "./map.js";
 import { belt } from "./belt.js";
 import { work, jobStop } from "./work.js";
-import { build, buildStop, stepStop, waySteps } from "./build.js";
+import { build } from "./build.js";
+import { waySteps } from "./bi.js";
 import { gallery } from "./gallery.js";
 import { think, thinkStop, thinkSteps } from "./think.js";
 import { together, talk } from "./ai.js";
@@ -11,7 +12,9 @@ import { Dots, blank, glyph, scene } from "./dots.js";
 const tip = $("#tip"), career = map(); belt(tip);
 const D = await (await fetch("data.json")).json();
 
-const jobs = work(), layers = build(D, tip), rail = gallery($("#rail"), $("#who"), $("#prev"), $("#next"), calm), story = think(); together(); talk();
+let riding = null;
+const jump = (y) => { riding?.stop(); scrollTo(0, y); };
+const jobs = work(), layers = build(D, tip, jump), rail = gallery($("#rail"), $("#who"), $("#prev"), $("#next"), calm), story = think(); together(); talk();
 
 // ------------------------------------------------------------------ the last picture: a question becomes an answer
 {
@@ -22,15 +25,14 @@ const jobs = work(), layers = build(D, tip), rail = gallery($("#rail"), $("#who"
 }
 
 // ------------------------------------------------------------------ easy scrolling: the bar, one button for the next step, the one-minute tour
-let riding = null;
 function glide(y, opt) { riding?.stop(); const to = clamp(y, 0, document.documentElement.scrollHeight - innerHeight); if (calm) { scrollTo(0, to); return Promise.resolve(); } return new Promise((r) => { riding = animate(scrollY, to, { type: "spring", stiffness: 62, damping: 18, restDelta: 0.5, ...opt, onUpdate: (v) => scrollTo(0, v), onComplete: r }); }); }
 const parts = $$("section[id]").filter((s) => s.id !== "kit"), topOf = (s) => scrollY + s.getBoundingClientRect().top - (s.id === "top" ? 60 : 56);
-const doorOf = (s) => (s.id === "work" ? jobStop(0) : s.id === "build" ? buildStop(0) : topOf(s));
+const doorOf = (s) => (s.id === "work" ? jobStop(0) : s.id === "build" ? layers.place(0, 0) : topOf(s));
 $$('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => { const s = $(a.getAttribute("href")); if (!s) return; e.preventDefault(); try { history.replaceState(null, "", a.getAttribute("href")); } catch { /* a sandboxed frame may refuse */ } glide(doorOf(s)); }));
-jobs.box.addEventListener("pick", (e) => glide(jobStop(e.detail))); layers.steps.forEach((b, i) => (b.onclick = () => glide(buildStop(i)))); $("#frame").addEventListener("step", (e) => glide(stepStop(e.detail))); story.ticks.forEach((b, i) => (b.onclick = () => glide(thinkStop(i))));
+jobs.box.addEventListener("pick", (e) => glide(jobStop(e.detail))); $("#frame").addEventListener("step", (e) => glide(layers.step(e.detail))); story.ticks.forEach((b, i) => (b.onclick = () => glide(thinkStop(i))));
 {
   // stops inside a section that stays on the screen
-  const inner = { work: ["Next company", () => [0, 1, 2, 3].map(jobStop)], build: [(y) => (y > buildStop(1) + 2 && y < buildStop(2) - 2 ? "Next step" : "Next layer"), () => [buildStop(0), ...Array.from({ length: waySteps }, (_, i) => stepStop(i)), buildStop(2)]], thinking: ["Next step", () => Array.from({ length: thinkSteps }, (_, i) => thinkStop(i))], ai: ["AI for others", () => { const b = $("#talk").parentElement.getBoundingClientRect(), t = $("#together").getBoundingClientRect(); return b.top > t.bottom ? [scrollY + b.top - 76] : []; }] };
+  const inner = { work: ["Next company", () => [0, 1, 2, 3].map(jobStop)], build: [() => layers.next()[2], () => { const n = layers.next(); return n ? [n[0]] : []; }], thinking: ["Next step", () => Array.from({ length: thinkSteps }, (_, i) => thinkStop(i))], ai: ["AI for others", () => { const b = $("#talk").parentElement.getBoundingClientRect(), t = $("#together").getBoundingClientRect(); return b.top > t.bottom ? [scrollY + b.top - 76] : []; }] };
   const nav = $(".bar nav"), inkBar = $("i", nav), links = $$("a", nav), hop = $("#hop"); let at = null, run = null, geo = { x: 0, w: 0 }, idle;
   const coming = () => { const g = inner[at?.id]; return g ? g[1]().find((y) => y > scrollY + 12) : undefined; }, word = (id, y) => (typeof inner[id][0] === "function" ? inner[id][0](y) : inner[id][0]);
   const see = () => {
@@ -39,7 +41,7 @@ jobs.box.addEventListener("pick", (e) => glide(jobStop(e.detail))); layers.steps
     const id = cur.id === "quicksight" ? "build" : cur.id, l = links.find((a) => a.hash === "#" + id); links.forEach((a) => a.toggleAttribute("aria-current", a === l));
     if (l && l.offsetWidth) { const a = { ...geo }, b = { x: l.offsetLeft, w: l.offsetWidth }; if (!a.w) a.x = b.x; run?.stop(); inkBar.style.opacity = 1; const put = (q) => { geo = { x: a.x + (b.x - a.x) * q, w: a.w + (b.w - a.w) * q }; inkBar.style.transform = `translateX(${geo.x}px) scaleX(${Math.max(0, geo.w)})`; }; if (calm) put(1); else run = animate(0, 1, { type: "spring", stiffness: 260, damping: 28, onUpdate: put }); } else inkBar.style.opacity = 0;
   };
-  addEventListener("scroll", () => { see(); hop.classList.add("away"); clearTimeout(idle); idle = setTimeout(() => hop.classList.remove("away"), 260); }, { passive: true }); addEventListener("resize", () => { at = null; see(); }); see();
+  addEventListener("scroll", () => { see(); hop.classList.add("away"); clearTimeout(idle); idle = setTimeout(() => hop.classList.remove("away"), 260); }, { passive: true }); addEventListener("resize", () => { at = null; see(); }); $("#build").addEventListener("place", see); see();
   hop.onclick = () => { if (hop.dataset.skip) return void delete hop.dataset.skip; const y = coming(); if (y !== undefined) return glide(y); const next = parts[parts.indexOf(at) + 1]; if (next) glide(doorOf(next)); };
 }
 {
@@ -48,8 +50,11 @@ jobs.box.addEventListener("pick", (e) => glide(jobStop(e.detail))); layers.steps
   ["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => addEventListener(t, (e) => { if (!on || b.contains(e.target)) return; if (t === "pointerdown" && hop.contains(e.target)) hop.dataset.skip = 1; stop(); }, { passive: true }));
   b.onclick = async () => {
     if (on) return stop(); const me = (on = Date.now()), ok = () => on === me; word.textContent = "Stop"; b.classList.add("on"); hop.classList.add("tour"); const tell = () => ($("span", hop).textContent = `Stop, ${Math.max(0, Math.round(LONG - (Date.now() - me) / 1000))} seconds left`); tell(); clock = setInterval(tell, 250);
-    const ride = (y, d = 1.2, ease = "easeInOut") => glide(y, { type: "tween", duration: d, ease }), who = (k, s) => () => { career.hold(true); career.show(k); return nap(s); };
-    const plan = [who(0, 1.4), who(1, 1.7), who(2, 1.7), who(3, 1.4), who(4, 1.4), ...[0, 1, 2, 3].flatMap((k) => [() => ride(jobStop(k), k ? 0.6 : 1.1), () => nap([4.4, 3.2, 1.8, 1.8][k])]), () => ride(buildStop(0), 1.1), () => nap(1.4), () => ride(buildStop(1), 1.8), () => nap(0.6), () => ride(stepStop(waySteps - 1), 2.2, "linear"), () => nap(0.4), () => ride(buildStop(2), 2), () => nap(3), () => ride(topOf($("#quicksight"))), () => nap(0.8), () => { rail.roll(); return nap(1.8); }, () => ride(topOf($("#ai")), 1.1), () => nap(5.2), () => ride(thinkStop(0), 1.1), () => nap(0.6), () => ride(thinkStop(thinkSteps - 1), 10.5, "linear"), () => nap(0.6), () => ride(document.documentElement.scrollHeight, 1.4), () => nap(0.6)];
+    const ride = (y, d = 1.2, ease = "easeInOut") => glide(y, { type: "tween", duration: d, ease }), who = (k, s) => () => { career.hold(true); career.show(k); return nap(s); }, part = (k, s) => [() => layers.tour(k), () => nap(s)];
+    const plan = [who(0, 1.1), who(1, 1.3), who(2, 1.3), who(3, 1.1), who(4, 1.1), ...[0, 1, 2, 3].flatMap((k) => [() => ride(jobStop(k), k ? 0.6 : 1.1), () => nap([3.4, 2.4, 1.4, 1.4][k])]),
+      // the four parts: the first attack on each of the first three, then the dashboard, its back and the platform
+      () => ride(layers.place(0, 0), 1.1), ...part(0, 3.6), ...part(1, 4.4), ...part(2, 4), () => jump(layers.place(3, 0)), () => nap(1.2), () => ride(layers.place(3, 1), 1.5), () => nap(0.4), () => ride(layers.step(waySteps - 1), 1.8, "linear"), () => nap(0.3), () => ride(layers.place(3, 2), 1.6), () => nap(2),
+      () => ride(topOf($("#quicksight"))), () => nap(0.5), () => { rail.roll(); return nap(1.6); }, () => ride(topOf($("#ai")), 1.1), () => nap(4), () => ride(thinkStop(0), 1.1), () => nap(0.4), () => ride(thinkStop(thinkSteps - 1), 8.6, "linear"), () => nap(0.5), () => ride(document.documentElement.scrollHeight, 1.4), () => nap(0.5)];
     for (const step of plan) { await step(); if (!ok()) return; } stop();
   };
 }

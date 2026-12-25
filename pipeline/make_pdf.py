@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """A short PDF of the page, for forms that want a file: local/MJ_Darad_portfolio.pdf.
 
-Six pages, one picture per page, each a screen of the real page as a browser shows it with motion switched off:
-the diagram, the four companies, the dashboard with what stands behind it, the platform at FundedNext,
-the dashboards in Amazon QuickSight, AI and contact.
+Six pages, made of screens of the real page as a browser shows it with motion switched off:
+the diagram; the four companies; the pipeline, the AI and the API a visitor can attack; the dashboard with what stands behind it
+and the platform at FundedNext; the dashboards in Amazon QuickSight; AI and contact.
 Every link in a picture works. A click anywhere else on a picture opens that part of the live page.
 
     python pipeline/run.py           # first: the page in dist/
@@ -29,11 +29,11 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_site import DIST, ROOT  # noqa: E402
 
-LIVE = "https://juneju-darad.github.io/bi/"
+LIVE = "https://juneju-darad.github.io/"
 OUT = ROOT / "local" / "MJ_Darad_portfolio.pdf"
 W, H = 1440, 900
 BAR = 56          # the height of the bar on top of the page
-SHARP = 1.5       # picture dots per dot of the page: sharp when zoomed in, and the file stays under 2 MB
+SHARP = 1.5       # picture dots per dot of the page: sharp when zoomed in, and the file stays under 3 MB
 LINKS = """(clip) => [...document.querySelectorAll('a[href]')].map((a) => { const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), full: a.href, x: r.left - clip.x, y: r.top - clip.y, w: r.width, h: r.height }; })
   .filter((l) => l.w > 0 && l.h > 0 && l.x >= 0 && l.y >= 0 && l.x + l.w <= clip.width && l.y + l.h <= clip.height)"""
 
@@ -62,21 +62,29 @@ def pictures(address: str) -> list[list[dict]]:
         pg.add_style_tag(content="#hop{visibility:hidden!important}")       # the button for the next step has nothing to do on paper
         wait = lambda ms=900: pg.wait_for_timeout(ms)
         to = lambda id: (pg.click(f'.bar nav a[href="#{id}"]'), wait())
+        number = lambda k: (pg.evaluate(f"document.querySelectorAll('#four button')[{k}].click()"), wait(1400))      # 1 to 4 beside "Try what I build at work"
         layer = lambda k: (pg.evaluate(f"document.querySelectorAll('#build-steps button')[{k}].click()"), wait(1400))
+        below = lambda: part(pg, "#build", top_of("#build-steps") - 14, min(H, bottom_of("#four") + 18))              # the same screen without the bar and the headline
         bottom_of = lambda sel: pg.evaluate(f"document.querySelector('{sel}').getBoundingClientRect().bottom")
         top_of = lambda sel: pg.evaluate(f"document.querySelector('{sel}').getBoundingClientRect().top")
         wait(1500)
         pages = [[part(pg, "")]]
         to("work")
         pages.append([part(pg, "#work")])
-        layer(0)
+        number(0)
+        first = part(pg, "#build")
+        number(1)
+        second = below()
+        number(2)
+        pages.append([first, second, below()])
+        number(3)
         front = part(pg, "#build")
         layer(1)
         pg.evaluate("[...document.querySelectorAll('.b-steps button')].at(-1).click()")     # the last step of the way: the report, with the lines that make the numbers
         wait(1200)
-        pages.append([front, part(pg, "#build", top_of("#build-steps") - 6, min(H, bottom_of("#build-note") + 24))])
+        back = below()
         layer(2)
-        pages.append([part(pg, "#build")])
+        pages.append([front, back, below()])
         pg.evaluate(f"scrollTo(0, scrollY + document.getElementById('quicksight').getBoundingClientRect().top - {BAR})")
         wait()
         pages.append([part(pg, "#quicksight")])
